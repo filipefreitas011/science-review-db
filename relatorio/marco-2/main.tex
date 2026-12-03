@@ -1,43 +1,3 @@
-% =====================================================================
-% Relatorio do Marco 2 (OCRA) -- MATA60 -- Caso ScienceReview
-% Formatacao segundo "Instructions for Authors of SBC Book Chapters" (Regra 4).
-% Secoes seguem o Quadro 3 (secao 4.4 do enunciado).
-% Comentarios "BAREMA" indicam o que cada secao precisa ter para pontuar
-% na rubrica 4.5; comentarios "REGRA" indicam penalidades das regras 4.1.
-% =====================================================================
-%
-% RUBRICA 4.5 (nota 0-10):
-%   P1. Readequacao e Normalizacao (peso 3)
-%     Q1: plano de readequacao e normalizacao, a partir do feedback da
-%         Entrega 1, fundamentado e associado sistematicamente aos requisitos
-%     Q2: Q1 + plano seguido, gerando novos modelos conceitual e logico
-%     Q3: Q2 + novo banco corrigido e populado conforme o plano
-%   P2. Consultas (peso 4)
-%     Q1: >= 30 consultas intermediarias, todas ligadas a RF com justificativa
-%     Q2: Q1 + >= 20 consultas avancadas, todas ligadas a RF com justificativa
-%   P3. Otimizacao (peso 3)
-%     Q1: 20 consultas escolhidas (10 intermediarias + 10 avancadas),
-%         descritas quanto a complexidade, com plano de otimizacao
-%         (algebra relacional e indexacao) para cada uma
-%     Q2: Q1 + as duas solucoes aplicadas + cada consulta executada >= 20
-%         vezes por plano, usando as consultas sem alteracao como baseline
-%     Q3: Q2 + relatorio compara cada plano com o baseline usando
-%         speedup medio e desvio padrao
-%
-% REGRAS 4.1:
-%   R1 diagramas conceituais no BrModelo, notacao Chen  -> invalida a entrega
-%   R2 anexos/links publicos, sem autenticacao           -> invalida a entrega
-%   R3 imagens legiveis                                  -> invalida a entrega
-%   R4 modelo SBC de capitulo de livro                   -> -3 pontos
-%   R5 reproducao so com PostgreSQL + pgAdmin            -> -3 pontos
-%   R6 SQL ISO/IEC 9075, sem Python/R/Java etc.          -> -3 pontos
-%   R7 intermediaria: >= 3 tabelas e >= 2 de JOIN, GROUP BY, WINDOW, COUNT
-%                                                        -> -0,25 por consulta
-%   R8 avancada: >= 3 tabelas e >= 3 de SUBCONSULTA, JOIN, GROUP BY,
-%      WINDOW, COUNT                                     -> -0,25 por consulta
-%   R9 cada consulta associada a pelo menos um RF, explicito no relatorio
-%                                                        -> -0,25 por consulta
-% =====================================================================
 \documentclass[12pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
@@ -58,31 +18,25 @@
 \usepackage[square]{natbib}
 \usepackage[hidelinks]{hyperref}
 
-% ---------- Pagina e paragrafos ----------
 \pagestyle{empty}
 \setlength{\parindent}{1.27cm}
 \setlength{\parskip}{6pt}
 
-% ---------- Secoes ----------
 \titleformat{\section}{\normalfont\fontsize{13}{15}\selectfont\bfseries}{\thesection.}{0.5em}{}
 \titlespacing*{\section}{0pt}{18pt}{6pt}
 \titleformat{\subsection}{\normalfont\fontsize{12}{14}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{12pt}{6pt}
 
-% ---------- Figuras, tabelas e legendas ----------
 \captionsetup{font={footnotesize,sf,bf},labelsep=period,justification=justified,
   singlelinecheck=true,margin=0.8cm,skip=6pt}
 \captionsetup[table]{position=top}
 
-% ---------- Citacoes no estilo [Autor Ano] ----------
 \setcitestyle{square,aysep={},yysep={,}}
 
-% ---------- Codigo SQL ----------
-\lstset{language=SQL,basicstyle=\ttfamily\footnotesize,breaklines=true,
+\lstset{language=SQL,basicstyle=\ttfamily\scriptsize,breaklines=true,
   columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false,
   upquote=true}
 
-% ---------- Utilitarios ----------
 \newcommand{\pendente}[1]{\textbf{[PENDENTE: #1]}}
 \newcommand{\tb}[1]{\texttt{#1}}
 \newcommand{\rel}[1]{\textsf{#1}}
@@ -90,9 +44,6 @@
 \begin{document}
 \thispagestyle{empty}
 
-% =====================================================================
-% Primeira pagina
-% =====================================================================
 \begin{flushleft}
 {\fontsize{20}{24}\selectfont\bfseries ScienceReview: readequação, normalização e otimização de consultas no banco de dados de gestão de submissões e avaliação científica}\\[1cm]
 {\large Filipe dos Santos Freitas, Larissa Vitória Maturino Assis, Leticia Silva Oliveira, Lucas dos Santos Lima e Lucy Cassia Cerqueira Silva}\\[4pt]
@@ -126,21 +77,21 @@ de otimização, reescrita por álgebra relacional e indexação, e comparadas �
 consultas sem alteração por meio do \textit{speedup} médio e do desvio padrão em
 execuções repetidas.\par}
 
-% =====================================================================
 \section{Melhorias e normalização}\label{sec:melhorias}
-% =====================================================================
-% BAREMA P1-Q1: plano de readequacao e normalizacao, a partir do feedback
-% da Entrega 1, fundamentado e associado sistematicamente aos requisitos.
+
+A primeira entrega obteve nota 6,75, com 9,5 no modelo conceitual, 7 no modelo lógico e
+desconto de 3 pontos por uso de recursos fora do SQL padrão. Esta seção resume o retorno
+recebido, o plano de readequação e a normalização do novo esquema. O recorte de requisitos
+foi mantido enxuto: só entrou tabela nova quando um ponto do retorno a exigia.
 
 \subsection{Retorno da primeira entrega}\label{sec:feedback}
-% Cada ponto do feedback -> acao tomada -> RF afetados.
 
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.7cm}
                   >{\raggedright\arraybackslash}p{4.6cm}
-                  >{\raggedright\arraybackslash}p{6.0cm}
-                  >{\raggedright\arraybackslash}p{2.0cm}}
+                  >{\raggedright\arraybackslash}p{6.4cm}
+                  >{\raggedright\arraybackslash}p{2.3cm}}
 \caption{Retorno da Entrega 1 e ações tomadas.}\label{tab:feedback}\\
 \toprule
 \textbf{\#} & \textbf{Ponto apontado} & \textbf{Ação} & \textbf{RF}\\
@@ -152,21 +103,26 @@ execuções repetidas.\par}
 \endhead
 \bottomrule
 \endfoot
- & & & \\
+1 & Uso de \tb{BIGSERIAL}, \tb{TEXT} e \tb{DROP IF EXISTS}, fora do SQL padrão (desconto de 3 pontos). & Colunas \tb{GENERATED BY DEFAULT AS IDENTITY}, \tb{VARCHAR(n)} no lugar de \tb{TEXT} e script \tb{DROP\_schema.sql} com \tb{DROP TABLE} simples. Sem \tb{IF EXISTS}. & RF44\\
+2 & RF7 sem garantia no banco: pelo menos um autor, um responsável e tópicos mínimos. & Chave composta e \tb{UNIQUE (ce\_submissao, ordem\_autoria)} na autoria, chaves estrangeiras compostas ligando tópico e submissão à mesma trilha. O mínimo de autores, o responsável único e o mínimo de tópicos não são expressáveis em SQL padrão sem gatilho. Ficam garantidos na carga e auditados por \tb{validacao\_dados.sql}. & RF7, RF9, RF44\\
+3 & \tb{tbl\_evento} autorreferente aceita pai igual a si mesmo e ciclos A$\leftrightarrow$B. & Evento, edição e trilha viram três tabelas encadeadas por chave estrangeira. Não há mais auto-relacionamento, portanto não há ciclo. & RF1, RF2\\
+4 & Autor pode ser revisor da própria submissão com \tb{ind\_conflito} falso. & O indicador sai da atribuição. A nova \tb{tbl\_conflito\_interesse} guarda origem, motivo, justificativa e vigência. A população não atribui revisão a autor, e as consultas A17 e A20 auditam o caso. & RF18, RF19, RF20\\
+5 & Receio de explosão de tabelas. & Apenas 4 tabelas novas, cada uma ligada a um ponto do retorno (Tabela~\ref{tab:readequacao}). Requisitos sem efeito sobre as consultas ficaram fora, com justificativa abaixo. & RF44\\
 \end{longtable}
 }
 
 \subsection{Plano de readequação}\label{sec:plano}
-% Problemas do modelo da Entrega 1 (do feedback e da revisao do grupo),
-% correcao planejada, RF associados e forma normal envolvida.
+
+O plano partiu do retorno e da revisão do grupo sobre o modelo antigo. Cada correção está
+associada aos requisitos que ela atende e à forma normal envolvida.
 
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.7cm}
-                  >{\raggedright\arraybackslash}p{4.0cm}
-                  >{\raggedright\arraybackslash}p{5.4cm}
-                  >{\raggedright\arraybackslash}p{1.6cm}
-                  >{\raggedright\arraybackslash}p{1.4cm}}
+                  >{\raggedright\arraybackslash}p{4.4cm}
+                  >{\raggedright\arraybackslash}p{5.6cm}
+                  >{\raggedright\arraybackslash}p{1.8cm}
+                  >{\raggedright\arraybackslash}p{1.6cm}}
 \caption{Plano de readequação.}\label{tab:readequacao}\\
 \toprule
 \textbf{\#} & \textbf{Problema} & \textbf{Correção} & \textbf{RF} & \textbf{FN}\\
@@ -178,52 +134,211 @@ execuções repetidas.\par}
 \endhead
 \bottomrule
 \endfoot
- & & & & \\
+1 & Evento, edição e trilha misturados numa tabela autorreferente, com datas e coordenador repetidos por linha. & Tabelas \tb{tbl\_evento}, \tb{tbl\_edicao} e \tb{tbl\_trilha}. Datas de submissão e coordenador ficam na trilha. & RF1, RF2, RF4 & 3FN\\
+2 & A pessoa guardava uma única instituição, sem histórico. O caso pergunta qual instituição vale em cada edição. & Tabela \tb{tbl\_pessoa\_instituicao} com \tb{dt\_inicio} e \tb{dt\_fim}. Consultas usam o vínculo vigente na data de registro. & RF5 & 1FN, 2FN\\
+3 & Conflito de interesse reduzido a um booleano na atribuição. & Tabela \tb{tbl\_conflito\_interesse} com origem, motivo, impeditivo e vigência. & RF18, RF19, RF20 & 3FN\\
+4 & Tópico global, sem vínculo com a trilha. Submissão poderia citar tópico de outra trilha. & \tb{tbl\_topico} passa a pertencer a uma trilha. \tb{tbl\_submissao\_topico} usa chaves estrangeiras compostas com a trilha. & RF9, RF10 & 2FN (redundância controlada)\\
+5 & Atribuição sem origem e sem data de resposta. & Colunas \tb{tp\_origem\_atribuicao} e \tb{dt\_resposta}, com \tb{CHECK} ligando estado e data. & RF15, RF16 & 3FN\\
+6 & Nome do arquivo PDF na submissão, sem uso nos requisitos mantidos. & Coluna removida. Versões do manuscrito seguem fora do escopo. & RF11, RF12 (fora) & ---\\
+7 & Tipos e comandos fora do SQL padrão. & \tb{CHAR(2)} para país, idioma e UF. Identidade padrão. \tb{CHECK ... IN} no lugar de enumeração. & RF44 & ---\\
+8 & Datas de decisão sem unicidade. & \tb{UNIQUE (ce\_submissao, dt\_decisao)} e responsável explícito. A decisão vigente é a mais recente. & RF31, RF32 & FNBC\\
 \end{longtable}
 }
 
-\subsection{Normalização}\label{sec:normalizacao}
-% Aplicacao e justificativa das estrategias de normalizacao (Quadro 3):
-% dependencias funcionais de cada relacao e verificacao de 1FN, 2FN, 3FN
-% e FNBC. Desnormalizacoes mantidas precisam de justificativa.
+\paragraph{Requisitos fora do escopo.} Ficaram fora: RF8 e RF41 (auditoria), RF11, RF12 e RF35
+(versões do manuscrito), RF21 a RF24 (formulário configurável, mantidas três notas fixas),
+RF14 (comitê estruturado), RF27 e RF40 (confidencialidade e acesso, regras de aplicação),
+RF28 a RF30 (resposta dos autores, discussão e rodadas), RF33, RF34 e RF36 (modalidade,
+notificação e documentos extras), RF38 (exceção de prazo) e RF43 (reprodutibilidade, atendida
+só em parte pelas datas de atribuição, revisão e decisão). Nenhum deles altera as consultas
+do Marco 2. A consulta do item xiv do RF42 (aceitos sem versão final) não foi escrita pelo
+mesmo motivo.
 
-% =====================================================================
+\subsection{Normalização}\label{sec:normalizacao}
+
+A normalização seguiu o método de dependências funcionais de \citet{elmasri2018} e
+\citet{silberschatz2019}. Todos os atributos são atômicos e monovalorados (1FN). Os campos de
+data e hora guardam um valor cada, e as listas (autores, tópicos, vínculos) viram tabelas
+associativas. A Tabela~\ref{tab:normalizacao} lista as dependências principais de cada relação.
+Em todas as relações o determinante de cada dependência é chave candidata, portanto elas estão
+em FNBC, exceto pelos dois casos explicados a seguir.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}
+                  >{\raggedright\arraybackslash}p{9.4cm}
+                  >{\raggedright\arraybackslash}p{1.5cm}}
+\caption{Dependências funcionais e forma normal de cada relação.}\label{tab:normalizacao}\\
+\toprule
+\textbf{Relação} & \textbf{Dependências funcionais} & \textbf{FN}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Relação} & \textbf{Dependências funcionais} & \textbf{FN}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tb{tbl\_instituicao} & id $\rightarrow$ nome, sigla, país, cidade, UF & 2FN\\
+\tb{tbl\_pessoa} & id $\rightarrow$ nome, e-mail, ORCID, país; e-mail $\rightarrow$ id; ORCID $\rightarrow$ id & FNBC\\
+\tb{tbl\_pessoa\_instituicao} & id $\rightarrow$ pessoa, instituição, início, fim; (pessoa, instituição, início) $\rightarrow$ id & FNBC\\
+\tb{tbl\_evento} & id $\rightarrow$ sigla, nome, descrição; sigla $\rightarrow$ id & FNBC\\
+\tb{tbl\_edicao} & id $\rightarrow$ evento, número, ano, datas; (evento, ano) $\rightarrow$ id & FNBC\\
+\tb{tbl\_trilha} & id $\rightarrow$ edição, coordenador, nome, anonimato, revisores desejados, prazos; (edição, nome) $\rightarrow$ id & FNBC\\
+\tb{tbl\_topico} & id $\rightarrow$ trilha, nome, descrição; (trilha, nome) $\rightarrow$ id & FNBC\\
+\tb{tbl\_submissao} & id $\rightarrow$ trilha, título, resumo, idioma, registro, estado & FNBC\\
+\tb{tbl\_pessoa\_submissao} & (pessoa, submissão) $\rightarrow$ ordem, responsável; (submissão, ordem) $\rightarrow$ pessoa & FNBC\\
+\tb{tbl\_submissao\_topico} & (submissão, tópico) $\rightarrow$ trilha; tópico $\rightarrow$ trilha; submissão $\rightarrow$ trilha & 1FN\\
+\tb{tbl\_pessoa\_topico} & (pessoa, tópico) $\rightarrow$ nível de expertise & FNBC\\
+\tb{tbl\_atribuicao\_revisao} & id $\rightarrow$ pessoa, submissão, data, origem, estado, resposta; (pessoa, submissão) $\rightarrow$ id & FNBC\\
+\tb{tbl\_conflito\_interesse} & id $\rightarrow$ pessoa, submissão, origem, motivo, justificativa, impeditivo, vigência; (pessoa, submissão, motivo, início) $\rightarrow$ id & FNBC\\
+\tb{tbl\_imp\_revisao} & id $\rightarrow$ atribuição, notas, parecer, data, recomendação; atribuição $\rightarrow$ id & FNBC\\
+\tb{tbl\_imp\_decisao} & id $\rightarrow$ submissão, responsável, resultado, justificativa, data; (submissão, data) $\rightarrow$ id & FNBC\\
+\end{longtable}
+}
+
+\paragraph{Desnormalização mantida 1: cidade e UF.} Em \tb{tbl\_instituicao}, (cidade, país)
+poderia determinar a UF, o que violaria a 3FN. Separar uma tabela de cidades criaria uma
+tabela a mais sem efeito sobre nenhum requisito, e nomes de cidade se repetem entre UFs. Por
+isso o atributo fica na instituição, que está em 2FN.
+
+\paragraph{Desnormalização mantida 2: trilha na tabela de tópicos da submissão.} Em
+\tb{tbl\_submissao\_topico}, a coluna \tb{ce\_trilha} depende só do tópico, parte da chave,
+o que fere a 2FN. A redundância é intencional. Com ela, duas chaves estrangeiras compostas
+(\tb{(ce\_submissao, ce\_trilha)} e \tb{(ce\_topico, ce\_trilha)}) impedem que uma submissão
+cite tópico de outra trilha sem usar gatilho, que não é SQL padrão.
+
+\paragraph{Limites do SQL padrão.} Três regras do caso não cabem em restrições declarativas
+do padrão: ao menos um autor por submissão, exatamente um autor responsável e autor diferente
+do revisor da mesma submissão. Elas são respeitadas na população e conferidas por
+\tb{sql/validacao\_dados.sql} e pelas consultas A17 e A20.
+
 \section{Novo banco de dados}\label{sec:novobd}
-% =====================================================================
-% BAREMA P1-Q2: plano seguido, gerando novos modelos conceitual e logico.
-% BAREMA P1-Q3: novo banco corrigido e populado conforme o plano.
 
 \subsection{Modelo conceitual}
-% REGRA R1: diagrama feito no BrModelo, notacao de Peter Chen.
-% REGRA R3: imagem legivel.
+
+O modelo conceitual usa a notação de Chen \citep{chen1976}, desenhada no brModelo. Tem 11
+entidades: Instituição, Pessoa, Evento, Edição, Trilha, Tópico, Submissão, Atribuição de
+Revisão, Conflito de Interesse, Revisão e Decisão. Autoria, Abordagem, Expertise e Vínculo
+são relacionamentos N:M com atributos próprios e viram as outras 4 das 15 tabelas.
+
+\pendente{inserir figura do diagrama conceitual (brModelo, notação de Chen), com letras legíveis}
 
 \subsection{Modelo lógico}
 
+A Tabela~\ref{tab:logico} resume o esquema relacional. Os nomes seguem o prefixo \tb{cp\_}
+para chave primária e \tb{ce\_} para chave estrangeira. As tabelas \tb{tbl\_imp\_revisao} e
+\tb{tbl\_imp\_decisao} atendem à exigência de duas tabelas com prefixo de implementação.
+
+\pendente{inserir figura do modelo lógico (brModelo), com letras legíveis}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.8cm}
+                  >{\raggedright\arraybackslash}p{3.4cm}
+                  >{\raggedright\arraybackslash}p{7.4cm}}
+\caption{Esquema relacional.}\label{tab:logico}\\
+\toprule
+\textbf{Relação} & \textbf{Chave primária} & \textbf{Chaves estrangeiras e restrições}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Relação} & \textbf{Chave primária} & \textbf{Chaves estrangeiras e restrições}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tb{tbl\_instituicao} & \tb{cp\_id\_instituicao} & ---\\
+\tb{tbl\_pessoa} & \tb{cp\_id\_pessoa} & \tb{UNIQUE} em e-mail e ORCID\\
+\tb{tbl\_pessoa\_instituicao} & \tb{cp\_id\_vinculo} & pessoa, instituição; \tb{CHECK} de datas\\
+\tb{tbl\_evento} & \tb{cp\_id\_evento} & \tb{UNIQUE} na sigla\\
+\tb{tbl\_edicao} & \tb{cp\_id\_edicao} & evento; \tb{UNIQUE (evento, ano)}\\
+\tb{tbl\_trilha} & \tb{cp\_id\_trilha} & edição, coordenador (pessoa); \tb{UNIQUE (edição, nome)}\\
+\tb{tbl\_topico} & \tb{cp\_id\_topico} & trilha; \tb{UNIQUE (id, trilha)}\\
+\tb{tbl\_submissao} & \tb{cp\_id\_submissao} & trilha; \tb{UNIQUE (id, trilha)}\\
+\tb{tbl\_pessoa\_submissao} & (pessoa, submissão) & pessoa, submissão; \tb{UNIQUE (submissão, ordem)}\\
+\tb{tbl\_submissao\_topico} & (submissão, tópico) & (submissão, trilha) e (tópico, trilha) compostas\\
+\tb{tbl\_pessoa\_topico} & (pessoa, tópico) & pessoa, tópico; expertise de 1 a 5\\
+\tb{tbl\_atribuicao\_revisao} & \tb{cp\_id\_atribuicao} & pessoa, submissão; \tb{UNIQUE (pessoa, submissão)}; \tb{CHECK} de estado e resposta\\
+\tb{tbl\_conflito\_interesse} & \tb{cp\_id\_conflito} & pessoa, submissão; \tb{UNIQUE (pessoa, submissão, motivo, início)}\\
+\tb{tbl\_imp\_revisao} & \tb{cp\_id\_revisao} & atribuição \tb{UNIQUE}; três notas entre 0 e 10\\
+\tb{tbl\_imp\_decisao} & \tb{cp\_id\_decisao} & submissão, responsável; \tb{UNIQUE (submissão, data)}\\
+\end{longtable}
+}
+
 \subsection{Implantação}
-% Script DDL e estrategia de traducao do MER para o relacional.
-% Manter pelo menos duas tabelas com prefixo "tabela_imp" (regra do Marco 1).
+
+A tradução do modelo conceitual seguiu três regras: relacionamento 1:N vira chave estrangeira
+no lado N; relacionamento N:M vira tabela associativa com os atributos do relacionamento; e
+restrições de domínio viram \tb{CHECK}. O script usa só recursos do padrão ISO/IEC 9075:
+identidade por \tb{GENERATED BY DEFAULT AS IDENTITY}, \tb{VARCHAR(n)}, \tb{CHAR(2)},
+\tb{NUMERIC}, \tb{BOOLEAN} e \tb{CHECK ... IN}. Não há gatilhos, extensões nem tipos do
+PostgreSQL. O script completo está no Anexo~A. O esquema foi criado e testado no
+PostgreSQL 18 \citep{postgresql18}.
 
 \subsection{População}
-% Volume por tabela. Entrega 1 exigia >= 3 tabelas com >= 5.000 registros.
 
-% =====================================================================
+Parte dos dados do Marco 1 foi reaproveitada e o restante foi gerado com semente fixa
+(20261203). O gerador só escreve arquivos \tb{.sql}, em
+\tb{INSERT} de várias linhas, e não acessa o banco. Cinco tabelas passam de 5.000 linhas, acima
+do mínimo exigido de três. A carga segue a ordem da Tabela~\ref{tab:populacao}.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedleft\arraybackslash}p{0.8cm}
+                  >{\raggedright\arraybackslash}p{5.6cm}
+                  >{\raggedleft\arraybackslash}p{2.4cm}}
+\caption{Ordem de carga e linhas por tabela.}\label{tab:populacao}\\
+\toprule
+\textbf{Ordem} & \textbf{Tabela} & \textbf{Linhas}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ordem} & \textbf{Tabela} & \textbf{Linhas}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & \tb{tbl\_instituicao} & 1.000\\
+2 & \tb{tbl\_pessoa} & 3.500\\
+3 & \tb{tbl\_pessoa\_instituicao} & 5.990\\
+4 & \tb{tbl\_evento} & 6\\
+5 & \tb{tbl\_edicao} & 18\\
+6 & \tb{tbl\_trilha} & 55\\
+7 & \tb{tbl\_topico} & 440\\
+8 & \tb{tbl\_submissao} & 1.700\\
+9 & \tb{tbl\_pessoa\_submissao} & 5.192\\
+10 & \tb{tbl\_submissao\_topico} & 3.287\\
+11 & \tb{tbl\_pessoa\_topico} & 8.250\\
+12 & \tb{tbl\_atribuicao\_revisao} & 6.219\\
+13 & \tb{tbl\_conflito\_interesse} & 2.578\\
+14 & \tb{tbl\_imp\_revisao} & 5.068\\
+15 & \tb{tbl\_imp\_decisao} & 2.172\\
+\end{longtable}
+}
+
+Depois da carga, \tb{sql/validacao\_dados.sql} confere a integridade que o esquema não
+garante: nenhum autor revisa a própria submissão, toda submissão tem autor, tópico e exatamente
+um responsável, e nenhum conflito impeditivo tem atribuição ativa. Todas as verificações
+retornaram zero violações.
+
 \section{Consultas}\label{sec:consultas}
-% =====================================================================
-% BAREMA P2-Q1: >= 30 intermediarias ligadas a RF, com justificativa.
-% BAREMA P2-Q2: >= 20 avancadas ligadas a RF, com justificativa.
-% REGRA R7, R8: conferir tabelas e recursos de cada consulta.
-% REGRA R9: RF explicito para cada consulta.
-% REGRA R6: SQL padrao ISO/IEC 9075.
-% Codigo comentado das consultas: aqui ou no Anexo C.
+
+Foram escritas 50 consultas: 30 intermediárias (I01 a I30) e 20 avançadas (A01 a A20). Toda
+consulta liga-se a pelo menos um requisito, e o número de tabelas e os recursos foram
+conferidos por script contra as Regras 7 e 8. O código está no Anexo~C. Duas premissas do
+grupo: revisão atrasada é a entregue mais de 21 dias depois do aceite (I08) e carga alta é
+mais de 8 revisões aceitas na trilha (I05). A17 e A20 são auditorias e devem retornar zero
+linhas. Os itens do RF42 aparecem como RF42-i a RF42-xv.
 
 {\small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.8cm}
-                  >{\raggedright\arraybackslash}p{5.4cm}
-                  >{\raggedright\arraybackslash}p{0.8cm}
-                  >{\raggedright\arraybackslash}p{1.8cm}
-                  >{\raggedright\arraybackslash}p{1.6cm}
-                  >{\raggedright\arraybackslash}p{2.4cm}}
+                  >{\raggedright\arraybackslash}p{3.3cm}
+                  >{\raggedright\arraybackslash}p{0.7cm}
+                  >{\raggedright\arraybackslash}p{2.0cm}
+                  >{\raggedright\arraybackslash}p{2.0cm}
+                  >{\raggedright\arraybackslash}p{4.6cm}}
 \caption{Catálogo das consultas.}\label{tab:consultas}\\
 \toprule
 \textbf{ID} & \textbf{Objetivo} & \textbf{Tab.} & \textbf{Recursos} & \textbf{RF} & \textbf{Justificativa}\\
@@ -236,121 +351,1630 @@ execuções repetidas.\par}
 \bottomrule
 \endfoot
 \multicolumn{6}{l}{\textit{Consultas intermediárias}}\\
- & & & & & \\
+\midrule
+I01 & Submissões registradas por evento, edição e trilha & 4 & JOIN, GROUP BY, COUNT & RF1, RF2, RF6, RF42-i & Indicador básico de volume por trilha. Usa \tb{LEFT JOIN} para listar trilhas sem submissão. \\
+I02 & Registradas versus dentro do prazo de submissão da trilha & 3 & JOIN, GROUP BY, COUNT & RF6, RF37, RF42-i & Compara o registro com as datas da trilha. Mostra o controle de prazo. \\
+I03 & Tópicos com mais submissões & 3 & JOIN, GROUP BY, COUNT & RF9, RF42-ii & Mostra quais tópicos concentram trabalhos em cada trilha. \\
+I04 & Revisores com mais atribuições aceitas & 3 & JOIN, GROUP BY, COUNT & RF15, RF17, RF42-iii & Distribuição de trabalhos entre revisores. \\
+I05 & Revisores com mais de 8 submissões aceitas na trilha & 5 & JOIN, GROUP BY, COUNT & RF17, RF42-iv & Detecta carga acima do limite desejado pela coordenação. \\
+I06 & Submissões com menos revisores aceitos que o desejado & 3 & JOIN, GROUP BY, COUNT & RF13, RF15, RF42-v & Compara a carga real com \tb{nr\_revisores\_desejado} da trilha. \\
+I07 & Revisões aceitas e ainda não entregues, por trilha & 5 & JOIN, GROUP BY, COUNT & RF25, RF42-vi & Revisões pendentes. \tb{LEFT JOIN} com \tb{IS NULL}. \\
+I08 & Revisores com revisões entregues mais de 21 dias após aceitar & 3 & JOIN, GROUP BY, COUNT & RF25, RF37, RF42-vi & Revisões atrasadas. O limite de 21 dias é uma premissa do grupo. \\
+I09 & Tópicos com menos especialistas (expertise 4 ou 5) & 3 & JOIN, GROUP BY, COUNT & RF10, RF42-vii & Cobertura temática do comitê. \\
+I10 & Conflitos por origem e motivo, com total impeditivo & 3 & JOIN, GROUP BY, COUNT & RF18, RF19, RF42-viii & Conflitos detectados e sua origem. \\
+I11 & Recomendações dos revisores por trilha & 5 & JOIN, GROUP BY, COUNT & RF26, RF42-ix & Distribuição de aceitar, ressalvas e rejeitar. \\
+I12 & Submissões com maior divergência entre notas dos revisores & 3 & JOIN, GROUP BY, COUNT & RF25, RF42-x & Amplitude (máxima menos mínima) da nota média de cada revisão. \\
+I13 & Taxa de aceitação por trilha & 4 & JOIN, GROUP BY, COUNT & RF31, RF42-xi & Considera só submissões decididas. \\
+I14 & Taxa de aceitação por tópico & 3 & JOIN, GROUP BY, COUNT & RF9, RF31, RF42-xii & Agrupa pelo nome do tópico, que se repete entre trilhas. \\
+I15 & Submissões por idioma e ano & 3 & JOIN, GROUP BY, COUNT & RF6, RF42-xiii & Evolução temporal das submissões. \\
+I16 & Autores com 3 ou mais submissões & 3 & JOIN, GROUP BY, COUNT & RF7, RF42-xv & Autores com múltiplas submissões. \\
+I17 & Instituições com mais submissões na data de registro & 4 & JOIN, GROUP BY, COUNT & RF5, RF42-xv & Usa o vínculo vigente na data, e não a instituição atual (resposta ao feedback sobre histórico). \\
+I18 & Autores e instituições distintas por submissão & 3 & JOIN, GROUP BY, COUNT & RF5, RF7 & Resolve a pergunta da seção 1.5 do caso sobre qual instituição vale em cada edição. \\
+I19 & Ranking de carga de revisão dentro de cada trilha & 5 & JOIN, GROUP BY, WINDOW, COUNT & RF17, RF42-iii & \tb{RANK()} particionado por trilha. \\
+I20 & Ranking das submissões por nota média dentro da trilha & 4 & JOIN, GROUP BY, WINDOW & RF25, RF26 & Apoia a decisão da coordenação sem substituí-la. \\
+I21 & Revisores que mais recusaram convites & 4 & JOIN, GROUP BY, COUNT & RF15 & Estado da atribuição (\tb{recusado}). \\
+I22 & Tempo médio de resposta ao convite por origem e estado & 3 & JOIN, GROUP BY, COUNT & RF15, RF16 & Compara origem manual, automática e importada. \\
+I23 & Atribuições por origem em cada trilha & 4 & JOIN, GROUP BY, COUNT & RF16 & Distingue como cada atribuição foi feita. \\
+I24 & Nota média por nível de expertise do revisor & 4 & JOIN, GROUP BY, COUNT & RF10, RF25 & Avalia se a expertise declarada se reflete nas notas. \\
+I25 & Tópicos em comum entre revisor e submissão, por origem da atribuição & 3 & JOIN, GROUP BY, COUNT & RF10, RF15 & Mede a aderência temática por tipo de origem. \\
+I26 & Coordenadores de trilha e volume de submissões & 4 & JOIN, GROUP BY, COUNT & RF2, RF4 & Papel contextual de coordenador. \\
+I27 & Conflitos impeditivos vigentes por trilha & 4 & JOIN, GROUP BY, COUNT & RF18, RF20, RF42-viii & Considera \tb{dt\_fim} nulo ou futuro. \\
+I28 & Conflitos por motivo e situação temporal & 3 & JOIN, GROUP BY, COUNT & RF20 & Sem prazo, temporário vigente e temporário expirado. \\
+I29 & Pessoas com 3 ou mais instituições ao longo do tempo & 3 & JOIN, GROUP BY, COUNT & RF5 & Histórico de vínculos. \\
+I30 & Decisões por coordenador e resultado & 4 & JOIN, GROUP BY, COUNT & RF4, RF31 & Responsável e resultado de cada decisão. \\
 \midrule
 \multicolumn{6}{l}{\textit{Consultas avançadas}}\\
- & & & & & \\
+\midrule
+A01 & 3 melhores submissões por nota média em cada trilha & 4 & JOIN, GROUP BY, WINDOW, SUBCONSULTA & RF25, RF26 & Filtra o \tb{RANK()} em tabela derivada. \\
+A02 & Revisores com carga acima da média da própria trilha & 4 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF17, RF42-iv & CTE que alimenta duas agregações. \\
+A03 & Submissões com divergência maior que a média da trilha & 4 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF25, RF42-x & Subconsulta correlacionada sobre a CTE. \\
+A04 & Submissões em revisão com menos revisores aceitos que o desejado & 5 & JOIN, COUNT, SUBCONSULTA & RF13, RF42-v & Subconsultas correlacionadas de contagem. \\
+A05 & Revisores com revisões aceitas e não entregues & 4 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF25, RF42-vi & \tb{NOT EXISTS} sobre \tb{tbl\_imp\_revisao}. \\
+A06 & Atribuições aceitas com conflito não impeditivo registrado & 5 & JOIN, WINDOW, COUNT, SUBCONSULTA & RF18, RF19 & Conflito sinalizado, mas não bloqueante. \tb{COUNT() OVER} dá o total. \\
+A07 & Atribuições sem nenhum tópico em comum, por trilha & 6 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF10, RF15 & Mostra atribuições sem aderência temática. \\
+A08 & Trilhas com taxa de aceitação acima da taxa global & 3 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF42-xi & Compara cada trilha com a média geral. \\
+A09 & Tópicos com taxa de aceitação acima da global & 4 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF42-xii & \tb{HAVING} com subconsulta escalar. \\
+A10 & Submissões por mês e acumulado no ano & 3 & JOIN, GROUP BY, WINDOW, COUNT & RF42-xiii & Soma acumulada com \tb{SUM(COUNT(*)) OVER}. \\
+A11 & Instituição líder em aceitas por país & 4 & JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & RF5, RF42-xv & \tb{RANK()} por país e vínculo vigente na data. \\
+A12 & Autores com 3 ou mais submissões e quantas foram aceitas & 3 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF7, RF42-xv & \tb{IN} com subconsulta agregada. \\
+A13 & Aceitas cuja maioria das recomendações foi rejeitar & 4 & JOIN, GROUP BY, SUBCONSULTA & RF26, RF31 & A decisão não é derivada das notas. A decisão vigente é a mais recente. \\
+A14 & Histórico de decisões com a decisão anterior & 3 & JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & RF32 & \tb{LAG()} sobre submissões com mais de uma decisão. \\
+A15 & Dias entre a última revisão e a decisão, por trilha & 6 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF31, RF37 & Tabela derivada com subconsulta escalar. \\
+A16 & Autores que também revisam na mesma edição & 7 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF3, RF4 & Mostra a mesma pessoa em papéis diferentes na edição. \\
+A17 & Autores revisando a própria submissão (deve retornar 0) & 5 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF18, RF44 & Auditoria do problema apontado no feedback. \\
+A18 & Tópicos sem nenhum revisor com expertise 5 & 4 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF10, RF42-vii & Lacuna de cobertura temática do comitê. \\
+A19 & Revisores mais rigorosos que a média da trilha & 5 & JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & RF25 & Usa \tb{AVG() OVER} por trilha sobre uma CTE. \\
+A20 & Atribuições com mesma instituição do autor e sem conflito registrado (deve retornar 0) & 7 & JOIN, GROUP BY, COUNT, SUBCONSULTA & RF5, RF18, RF19 & Auditoria da regra de conflito institucional (RF20 temporal). \\
 \end{longtable}
 }
 
-% =====================================================================
 \section{Plano de otimização 1: álgebra relacional}\label{sec:otim-algebra}
-% =====================================================================
-% BAREMA P3-Q1: 20 consultas escolhidas (10 intermediarias + 10 avancadas),
-% criterio de escolha justificado, complexidade descrita e plano de
-% otimizacao para cada consulta.
-% Enunciado: pelo menos 3 tecnicas diferentes de algebra relacional.
 
 \subsection{Seleção das consultas}
-% Criterios sugeridos pelo enunciado: (i) cumprem mais requisitos;
-% (ii) ligadas a requisitos nucleares; (iii) maior custo no EXPLAIN ANALYZE.
+
+Medimos as 50 consultas e escolhemos 10 de cada categoria por dois critérios: tempo médio
+no baseline de pelo menos 3,5 ms numa medição preliminar, e relevância para requisitos
+nucleares do caso (conflito, atribuição e decisão). A17 e A20 ficaram de fora porque retornam
+zero linhas. Os custos da Tabela~\ref{tab:selecao} são as médias de 20 execuções do baseline.
 
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}
-                  >{\raggedright\arraybackslash}p{4.6cm}
-                  >{\raggedright\arraybackslash}p{4.4cm}
-                  >{\raggedright\arraybackslash}p{3.2cm}}
-\caption{Consultas escolhidas para otimização.}\label{tab:selecao}\\
+                  >{\raggedright\arraybackslash}p{5.0cm}
+                  >{\raggedright\arraybackslash}p{5.2cm}
+                  >{\raggedleft\arraybackslash}p{2.4cm}}
+\caption{Consultas escolhidas, complexidade e custo original.}\label{tab:selecao}\\
 \toprule
-\textbf{ID} & \textbf{Critério de escolha} & \textbf{Complexidade} & \textbf{Custo original}\\
+\textbf{ID} & \textbf{Critério de escolha} & \textbf{Complexidade} & \textbf{Custo original (ms)}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{ID} & \textbf{Critério de escolha} & \textbf{Complexidade} & \textbf{Custo original}\\
+\textbf{ID} & \textbf{Critério de escolha} & \textbf{Complexidade} & \textbf{Custo original (ms)}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
- & & & \\
+\multicolumn{4}{l}{\textit{Intermediárias}}\\
+\midrule
+I05 & Tempo médio de 5,0 ms, acima de 3,5 ms. RF17. & 5 tab.; JOIN, GROUP BY, COUNT & 4,969 \\
+I11 & Tempo médio de 5,2 ms, acima de 3,5 ms. RF26. & 5 tab.; JOIN, GROUP BY, COUNT & 5,233 \\
+I12 & Tempo médio de 7,3 ms, acima de 3,5 ms. RF25. & 3 tab.; JOIN, GROUP BY, COUNT & 7,305 \\
+I17 & Tempo médio de 7,3 ms, acima de 3,5 ms. RF5. & 4 tab.; JOIN, GROUP BY, COUNT & 7,309 \\
+I18 & Tempo médio de 8,5 ms, acima de 3,5 ms. RF5. & 3 tab.; JOIN, GROUP BY, COUNT & 8,530 \\
+I22 & Tempo médio de 4,4 ms, acima de 3,5 ms. RF15. & 3 tab.; JOIN, GROUP BY, COUNT & 4,351 \\
+I23 & Tempo médio de 3,8 ms, acima de 3,5 ms. RF16. & 4 tab.; JOIN, GROUP BY, COUNT & 3,800 \\
+I24 & Tempo médio de 12,4 ms, acima de 3,5 ms. RF10. & 4 tab.; JOIN, GROUP BY, COUNT & 12,372 \\
+I25 & Tempo médio de 11,9 ms, acima de 3,5 ms. RF10. & 3 tab.; JOIN, GROUP BY, COUNT & 11,898 \\
+I29 & Tempo médio de 4,0 ms, acima de 3,5 ms. RF5. & 3 tab.; JOIN, GROUP BY, COUNT & 3,955 \\
+\midrule
+\multicolumn{4}{l}{\textit{Avançadas}}\\
+\midrule
+A01 & Tempo médio de 7,0 ms, acima de 3,5 ms. RF25. & 4 tab.; JOIN, GROUP BY, WINDOW, SUBCONSULTA & 7,040 \\
+A02 & Tempo médio de 5,5 ms, acima de 3,5 ms. RF17. & 4 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 5,505 \\
+A03 & Tempo médio de 107,6 ms, acima de 3,5 ms. RF25. & 4 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 107,554 \\
+A06 & Requisito nuclear (RF18), tempo de 2,3 ms. & 5 tab.; JOIN, WINDOW, COUNT, SUBCONSULTA & 2,265 \\
+A07 & Tempo médio de 15,8 ms, acima de 3,5 ms. RF10. & 6 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 15,848 \\
+A11 & Tempo médio de 3,7 ms, acima de 3,5 ms. RF5. & 4 tab.; JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & 3,681 \\
+A13 & Tempo médio de 10,1 ms, acima de 3,5 ms. RF26. & 4 tab.; JOIN, GROUP BY, SUBCONSULTA & 10,060 \\
+A15 & Tempo médio de 11,7 ms, acima de 3,5 ms. RF31. & 6 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 11,684 \\
+A16 & Tempo médio de 10,2 ms, acima de 3,5 ms. RF3. & 7 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 10,214 \\
+A19 & Tempo médio de 13,0 ms, acima de 3,5 ms. RF25. & 5 tab.; JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & 13,024 \\
 \end{longtable}
 }
 
 \subsection{Técnicas de álgebra relacional}
 
+Cada reescrita produz o mesmo resultado da consulta original. A equivalência foi conferida
+comparando as linhas retornadas pelas duas versões. Foram usadas seis técnicas:
+
+\begin{description}
+\item[A -- Agregação antecipada.] Quando a junção é feita pela chave de agrupamento,
+$\gamma_{g;f}(R\bowtie S)\equiv \gamma_{g;f}(R)\bowtie S$. Agrega-se antes e junta-se menos linhas.
+\item[B -- Projeção antecipada.] $\pi_X(R\bowtie S)\equiv \pi_X(\pi_{X\cup J}(R)\bowtie \pi_{X\cup J}(S))$,
+em que $J$ são os atributos de junção. Só as colunas necessárias seguem para os operadores seguintes.
+\item[C -- Seleção antecipada.] $\sigma_p(R\bowtie S)\equiv \sigma_p(R)\bowtie S$ quando $p$ só usa atributos de $R$.
+\item[D -- Eliminação de junção redundante.] Uma junção por chave estrangeira obrigatória, cuja
+tabela não contribui com colunas nem filtros, pode ser removida sem mudar o resultado.
+\item[E -- Descorrelação e semi-junção.] Uma subconsulta correlacionada vira agregação ou
+conjunto distinto unido por junção, avaliado uma vez em vez de uma vez por linha.
+\item[F -- Janela no lugar de subconsulta.] \tb{AVG() OVER (PARTITION BY ...)} substitui a
+subconsulta correlacionada que recalcula a média do grupo.
+\end{description}
+
 \subsection{Aplicação por consulta}
 
-% =====================================================================
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}
+                  >{\raggedright\arraybackslash}p{11.4cm}
+                  >{\raggedright\arraybackslash}p{1.9cm}}
+\caption{Reescrita por álgebra relacional de cada consulta.}\label{tab:algebra}\\
+\toprule
+\textbf{ID} & \textbf{Reescrita} & \textbf{Técnicas}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Reescrita} & \textbf{Técnicas}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{l}{\textit{Intermediárias}}\\
+\midrule
+I05 & Agrega por (trilha, revisor) sobre atribuição e submissão e aplica o HAVING antes de juntar trilha, edição e pessoa. & A, B \\
+I11 & Agrega por trilha antes de juntar trilha e edição, reduzindo as linhas que entram nos joins. & A, B \\
+I12 & Agrupa por submissão direto sobre atribuição e revisão e junta tbl\_submissao só no final. & A, D \\
+I17 & Agrega por instituição sobre vínculo, autoria e submissão e junta tbl\_instituicao depois da agregação. & A, B \\
+I18 & Pré-agrega autores e instituições por submissão e projeta só a data de registro antes do join por período. & A, B \\
+I22 & Remove os joins com tbl\_submissao e tbl\_trilha, que não filtram nem projetam colunas (FK obrigatória). & D \\
+I23 & Agrega por trilha e origem antes de juntar trilha e edição. & A, B \\
+I24 & Calcula a nota média da revisão numa derivada que projeta só pessoa, submissão e nota. & B \\
+I25 & Conta tópicos em comum por atribuição numa derivada e agrega por origem sobre o resultado. & A \\
+I29 & Agrega vínculos por pessoa sobre tbl\_pessoa\_instituicao e elimina o join com tbl\_instituicao, que não contribui. & A, D \\
+\midrule
+\multicolumn{3}{l}{\textit{Avançadas}}\\
+\midrule
+A01 & Calcula a nota média por submissão antes de juntar submissão e trilha. O ranking roda sobre a derivada. & A, B \\
+A02 & Carga por (trilha, revisor) só com identificadores. AVG() OVER substitui o join da CTE com a própria agregação. & D, F \\
+A03 & AVG() OVER por trilha substitui a subconsulta correlacionada sobre a CTE. & F \\
+A06 & Conflitos não impeditivos viram um conjunto DISTINCT já filtrado, unido por join (semi-join) no lugar do EXISTS correlacionado. & C, E \\
+A07 & EXISTS aninhado para a aderência temática, e agregação por trilha antes de juntar trilha e edição. & A, D, E \\
+A11 & Filtra status aceita e projeta a data numa derivada. Agrega por instituição antes de juntar tbl\_instituicao e ranquear. & A, B, C \\
+A13 & Decisão vigente por join com a derivada MAX(dt\_decisao) e recomendações agregadas por submissão antes do join. & A, E \\
+A15 & Última revisão e última decisão em duas agregações independentes unidas por join, sem subconsulta escalar correlacionada. & A, E \\
+A16 & Pares distintos (revisor, edição) formam um semi-join materializado no lugar do EXISTS correlacionado por autor. & E \\
+A19 & Agrupa por (trilha, revisor) sem juntar tbl\_trilha e tbl\_pessoa. Os nomes entram só depois da janela. & A, D, F \\
+\end{longtable}
+}
+
+O código das reescritas está no Anexo~D.
+
 \section{Plano de otimização 2: indexação}\label{sec:otim-indice}
-% =====================================================================
-% BAREMA P3-Q1: plano de indexacao para cada consulta escolhida.
-% BAREMA P3-Q2: plano aplicado.
 
 \subsection{Estratégia de indexação}
 
+Os índices de chave primária e de unicidade já existem. O DDL também cria índices nas chaves
+estrangeiras, e eles fazem parte do baseline. Foram criados 8 índices compostos, escolhidos
+pelos filtros e junções das 20 consultas, com as colunas de igualdade primeiro. Os scripts
+\tb{indices\_criar.sql} e \tb{indices\_remover.sql} usam só \tb{CREATE INDEX} e \tb{DROP INDEX}.
+Depois de criar os índices, executa-se \tb{ANALYZE}.
+
 \subsection{Aplicação por consulta}
 
-% =====================================================================
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}
+                  >{\raggedright\arraybackslash}p{6.4cm}
+                  >{\raggedright\arraybackslash}p{6.0cm}}
+\caption{Índices previstos para cada consulta.}\label{tab:indices}\\
+\toprule
+\textbf{ID} & \textbf{Índices} & \textbf{Motivo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Índices} & \textbf{Motivo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{l}{\textit{Intermediárias}}\\
+\midrule
+I05 & \tb{idx\_atrib\_status\_sub\_pessoa} & Filtro por status aceito e agrupamento por revisor. \\
+I11 & nenhum dedicado & Agregação varre tbl\_imp\_revisao inteira. Só valem os índices de FK do DDL. \\
+I12 & nenhum dedicado & Agregação sobre todas as revisões. \\
+I17 & \tb{idx\_pessoainst\_pessoa\_inst} & Join de vínculo por pessoa e período. \\
+I18 & \tb{idx\_pessoainst\_pessoa\_inst} & Join de vínculo por pessoa e período. \\
+I22 & nenhum dedicado & O filtro dt\_resposta IS NOT NULL seleciona quase todas as linhas. \\
+I23 & nenhum dedicado & Agregação sobre todas as atribuições. \\
+I24 & \tb{idx\_subtopico\_topico\_sub}, \tb{idx\_pessoatopico\_topico\_pessoa} & Join por (pessoa, tópico) e por tópico. \\
+I25 & \tb{idx\_atrib\_pessoa\_sub}, \tb{idx\_subtopico\_topico\_sub}, \tb{idx\_pessoatopico\_topico\_pessoa} & Join atribuição, tópico da submissão e expertise do revisor. \\
+I29 & \tb{idx\_pessoainst\_pessoa\_inst} & Agregação por pessoa coberta pelo índice. \\
+\midrule
+\multicolumn{3}{l}{\textit{Avançadas}}\\
+\midrule
+A01 & nenhum dedicado & Agregação sobre todas as revisões. \\
+A02 & \tb{idx\_atrib\_status\_sub\_pessoa} & Filtro por status e agrupamento por revisor. \\
+A03 & nenhum dedicado & Agregação sobre todas as revisões. \\
+A06 & \tb{idx\_conflito\_pessoa\_sub}, \tb{idx\_atrib\_status\_sub\_pessoa} & Busca do conflito por (pessoa, submissão). \\
+A07 & \tb{idx\_atrib\_pessoa\_sub}, \tb{idx\_subtopico\_topico\_sub}, \tb{idx\_pessoatopico\_topico\_pessoa} & Verificação de tópico em comum por atribuição. \\
+A11 & \tb{idx\_submissao\_status\_trilha}, \tb{idx\_pessoainst\_pessoa\_inst} & Filtro por status aceita e join de vínculo por período. \\
+A13 & \tb{idx\_decisao\_sub\_data} & Última decisão por submissão. \\
+A15 & \tb{idx\_decisao\_sub\_data} & Última decisão por submissão. \\
+A16 & \tb{idx\_atrib\_status\_sub\_pessoa} & Revisores aceitos por pessoa e submissão. \\
+A19 & nenhum dedicado & Agregação sobre todas as revisões. \\
+\end{longtable}
+}
+
 \section{Análise de desempenho}\label{sec:desempenho}
-% =====================================================================
-% BAREMA P3-Q2: cada consulta executada >= 20 vezes em cada plano;
-% baseline = consultas sem alteracao.
-% BAREMA P3-Q3: comparacao de cada plano com o baseline usando speedup
-% medio e desvio padrao.
 
 \subsection{Metodologia}
-% Ambiente (hardware, versao do PostgreSQL), numero de execucoes,
-% forma de medir o tempo e definicao do speedup.
+
+Os testes rodaram num PostgreSQL 18 local, em Windows, com processador Intel Core i5-12600H
+e 31,7 GB de memória, com configuração padrão do servidor. Cada consulta foi executada 21
+vezes por plano: a primeira serve de aquecimento e é descartada, e as 20 seguintes são
+registradas. O tempo é o informado por \tb{\textbackslash timing} do \tb{psql}, com a saída
+descartada.
+
+São quatro planos: baseline (consultas originais, sem os índices novos), álgebra (reescritas,
+sem os índices novos), índices (consultas originais com os 8 índices) e álgebra com índices.
+O \textit{speedup} da execução $i$ é $S_i=t^{base}_i/t^{plano}_i$. Reportamos a média
+$\bar{S}$ e o desvio padrão amostral $\sigma$ dos 20 valores de $S_i$. Valores acima de 1
+indicam ganho.
 
 \subsection{Resultados}
 
 {\small
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}
-                  >{\raggedleft\arraybackslash}p{2.0cm}
-                  >{\raggedleft\arraybackslash}p{2.0cm}
-                  >{\raggedleft\arraybackslash}p{2.0cm}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.0cm}
                   >{\raggedleft\arraybackslash}p{2.6cm}
-                  >{\raggedleft\arraybackslash}p{2.6cm}}
-\caption{Desempenho de cada plano em relação ao baseline.}\label{tab:resultados}\\
+                  >{\raggedleft\arraybackslash}p{2.6cm}
+                  >{\raggedleft\arraybackslash}p{2.6cm}
+                  >{\raggedleft\arraybackslash}p{3.0cm}}
+\caption{Tempo médio em milissegundos de cada plano (20 execuções).}\label{tab:tempos}\\
 \toprule
-\textbf{ID} & \textbf{Baseline (ms)} & \textbf{Álgebra (ms)} & \textbf{Índices (ms)} & \textbf{Speedup álgebra ($\bar{S}\pm\sigma$)} & \textbf{Speedup índices ($\bar{S}\pm\sigma$)}\\
+\textbf{ID} & \textbf{Baseline} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{ID} & \textbf{Baseline (ms)} & \textbf{Álgebra (ms)} & \textbf{Índices (ms)} & \textbf{Speedup álgebra ($\bar{S}\pm\sigma$)} & \textbf{Speedup índices ($\bar{S}\pm\sigma$)}\\
+\textbf{ID} & \textbf{Baseline} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
- & & & & & \\
+\multicolumn{5}{l}{\textit{Intermediárias}}\\
+\midrule
+I05 & 4,969 & 6,069 & 6,587 & 2,762 \\
+I11 & 5,233 & 6,336 & 4,002 & 3,451 \\
+I12 & 7,305 & 7,540 & 5,939 & 5,599 \\
+I17 & 7,309 & 5,595 & 7,953 & 6,045 \\
+I18 & 8,530 & 7,177 & 6,636 & 7,073 \\
+I22 & 4,351 & 2,857 & 5,073 & 3,110 \\
+I23 & 3,800 & 2,920 & 4,509 & 2,440 \\
+I24 & 12,372 & 10,583 & 10,952 & 10,331 \\
+I25 & 11,898 & 6,699 & 11,575 & 6,378 \\
+I29 & 3,955 & 1,500 & 4,362 & 1,434 \\
+\midrule
+\multicolumn{5}{l}{\textit{Avançadas}}\\
+\midrule
+A01 & 7,040 & 5,394 & 6,427 & 5,002 \\
+A02 & 5,505 & 4,665 & 5,100 & 4,193 \\
+A03 & 107,554 & 6,531 & 107,804 & 6,496 \\
+A06 & 2,265 & 2,304 & 2,786 & 2,295 \\
+A07 & 15,848 & 3,894 & 16,704 & 3,730 \\
+A11 & 3,681 & 3,269 & 3,786 & 3,499 \\
+A13 & 10,060 & 4,020 & 5,974 & 3,262 \\
+A15 & 11,684 & 4,894 & 6,515 & 3,871 \\
+A16 & 10,214 & 9,199 & 6,684 & 5,834 \\
+A19 & 13,024 & 6,721 & 7,919 & 6,198 \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.0cm}
+                  >{\raggedleft\arraybackslash}p{3.2cm}
+                  >{\raggedleft\arraybackslash}p{3.2cm}
+                  >{\raggedleft\arraybackslash}p{3.8cm}}
+\caption{\textit{Speedup} médio $\pm$ desvio padrão em relação ao baseline.}\label{tab:speedup}\\
+\toprule
+\textbf{ID} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{l}{\textit{Intermediárias}}\\
+\midrule
+I05 & $0,95\pm 0,37$ & $0,79\pm 0,18$ & $1,81\pm 0,28$ \\
+I11 & $0,90\pm 0,37$ & $1,32\pm 0,44$ & $1,55\pm 0,48$ \\
+I12 & $1,03\pm 0,29$ & $1,23\pm 0,21$ & $1,31\pm 0,21$ \\
+I17 & $1,32\pm 0,31$ & $0,93\pm 0,13$ & $1,22\pm 0,31$ \\
+I18 & $1,25\pm 0,44$ & $1,31\pm 0,38$ & $1,21\pm 0,29$ \\
+I22 & $1,53\pm 0,17$ & $0,88\pm 0,16$ & $1,43\pm 0,23$ \\
+I23 & $1,36\pm 0,43$ & $0,88\pm 0,32$ & $1,58\pm 0,42$ \\
+I24 & $1,17\pm 0,16$ & $1,13\pm 0,17$ & $1,20\pm 0,17$ \\
+I25 & $1,79\pm 0,22$ & $1,03\pm 0,08$ & $1,87\pm 0,16$ \\
+I29 & $2,70\pm 0,44$ & $0,92\pm 0,11$ & $2,78\pm 0,30$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Avançadas}}\\
+\midrule
+A01 & $1,32\pm 0,33$ & $1,11\pm 0,25$ & $1,41\pm 0,28$ \\
+A02 & $1,19\pm 0,14$ & $1,08\pm 0,10$ & $1,32\pm 0,12$ \\
+A03 & $16,52\pm 1,00$ & $1,00\pm 0,02$ & $16,61\pm 0,96$ \\
+A06 & $0,99\pm 0,11$ & $0,83\pm 0,11$ & $0,99\pm 0,04$ \\
+A07 & $4,11\pm 0,42$ & $0,95\pm 0,02$ & $4,26\pm 0,24$ \\
+A11 & $1,13\pm 0,08$ & $0,98\pm 0,07$ & $1,06\pm 0,13$ \\
+A13 & $2,53\pm 0,75$ & $1,68\pm 0,46$ & $3,08\pm 0,82$ \\
+A15 & $2,47\pm 0,66$ & $1,79\pm 0,32$ & $3,02\pm 0,58$ \\
+A16 & $1,11\pm 0,45$ & $1,52\pm 0,54$ & $1,75\pm 0,69$ \\
+A19 & $1,97\pm 0,83$ & $1,65\pm 0,65$ & $2,11\pm 0,82$ \\
 \end{longtable}
 }
 
 \subsection{Discussão}
 
-% =====================================================================
-% Referencias
-% =====================================================================
+A média dos \textit{speedups} das 20 consultas foi 2,37 para a álgebra, 1,15
+para os índices e 2,58 para os dois combinados. A média da álgebra é puxada pela
+A03 e deve ser lida com cuidado. O maior ganho isolado da álgebra
+foi 16,52, na A03, onde a subconsulta correlacionada sobre a CTE foi trocada por uma
+janela. Com ganho acima de 5\%, a álgebra melhorou 16 consultas e piorou
+1 (abaixo de 0,95), os índices melhoraram 10 e pioraram
+6, e a combinação melhorou 19 e piorou 0.
+
+Os índices sozinhos ajudaram pouco. O banco tem poucos milhares de linhas por tabela e cabe
+na memória, então o otimizador costuma preferir a leitura sequencial, e algumas consultas
+ficaram um pouco mais lentas. Os índices compensaram quando combinados com as reescritas,
+que passam a expor junções e filtros que eles atendem. Nas consultas marcadas com
+``nenhum dedicado'' na Tabela~\ref{tab:indices}, a agregação varre a tabela inteira, e o
+ganho só pode vir da reescrita. A consulta A06 não melhorou em nenhum plano.
+
+Limitações: a medição vem de uma única máquina e de um único servidor, o tempo inclui o
+cliente e o banco é pequeno. Valores absolutos podem variar em outro ambiente, e a ordem dos
+planos pode ser reproduzida com os scripts do Anexo~D.
+
 \renewcommand{\refname}{Referências}
 \bibliographystyle{apalike}
 \bibliography{referencias_marco2}
 
-% =====================================================================
-% Anexos
-% =====================================================================
-% REGRA R2: links externos publicos, sem autenticacao.
-% REGRA R5: reproducao apenas com PostgreSQL + pgAdmin.
 \section*{Anexo A -- Script DDL}
+
+O arquivo \tb{sql/DDL\_schema.sql} no repositório contém o mesmo texto. O arquivo
+\tb{sql/DROP\_schema.sql} remove as tabelas.
+
+\begin{lstlisting}
+CREATE TABLE tbl_instituicao (
+    cp_id_instituicao BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    nm_instituicao VARCHAR(200) NOT NULL,
+    sg_instituicao VARCHAR(30),
+    pais_instituicao CHAR(2) NOT NULL,
+    cidade_instituicao VARCHAR(100),
+    uf_instituicao CHAR(2)
+);
+
+CREATE TABLE tbl_pessoa (
+    cp_id_pessoa BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    nm_pessoa VARCHAR(200) NOT NULL,
+    email_principal VARCHAR(254) NOT NULL UNIQUE,
+    cd_orcid VARCHAR(19) UNIQUE,
+    pais_pessoa CHAR(2) NOT NULL
+);
+
+CREATE TABLE tbl_pessoa_instituicao (
+    cp_id_vinculo BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_pessoa BIGINT NOT NULL,
+    ce_instituicao BIGINT NOT NULL,
+    dt_inicio DATE NOT NULL,
+    dt_fim DATE,
+    UNIQUE (ce_pessoa, ce_instituicao, dt_inicio),
+    CHECK (dt_fim IS NULL OR dt_fim >= dt_inicio),
+    FOREIGN KEY (ce_pessoa) REFERENCES tbl_pessoa (cp_id_pessoa),
+    FOREIGN KEY (ce_instituicao) REFERENCES tbl_instituicao (cp_id_instituicao)
+);
+
+CREATE TABLE tbl_evento (
+    cp_id_evento BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    sg_evento VARCHAR(20) NOT NULL UNIQUE,
+    nm_evento VARCHAR(200) NOT NULL,
+    ds_evento VARCHAR(2000)
+);
+
+CREATE TABLE tbl_edicao (
+    cp_id_edicao BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_evento BIGINT NOT NULL,
+    nr_edicao INTEGER,
+    ano_edicao SMALLINT NOT NULL,
+    dt_inicio DATE NOT NULL,
+    dt_fim DATE NOT NULL,
+    UNIQUE (ce_evento, ano_edicao),
+    CHECK (dt_fim >= dt_inicio),
+    FOREIGN KEY (ce_evento) REFERENCES tbl_evento (cp_id_evento)
+);
+
+CREATE TABLE tbl_trilha (
+    cp_id_trilha BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_edicao BIGINT NOT NULL,
+    ce_coordenador BIGINT NOT NULL,
+    nm_trilha VARCHAR(150) NOT NULL,
+    ds_trilha VARCHAR(2000),
+    tp_anonimato VARCHAR(20) NOT NULL
+        CHECK (tp_anonimato IN ('nao_anonimo', 'simples_anonimo', 'duplo_anonimo')),
+    nr_revisores_desejado SMALLINT NOT NULL CHECK (nr_revisores_desejado >= 1),
+    dt_inicio_submissao DATE NOT NULL,
+    dt_fim_submissao DATE NOT NULL,
+    UNIQUE (ce_edicao, nm_trilha),
+    CHECK (dt_fim_submissao >= dt_inicio_submissao),
+    FOREIGN KEY (ce_edicao) REFERENCES tbl_edicao (cp_id_edicao),
+    FOREIGN KEY (ce_coordenador) REFERENCES tbl_pessoa (cp_id_pessoa)
+);
+
+CREATE TABLE tbl_topico (
+    cp_id_topico BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_trilha BIGINT NOT NULL,
+    nm_topico VARCHAR(150) NOT NULL,
+    ds_topico VARCHAR(1000),
+    UNIQUE (cp_id_topico, ce_trilha),
+    UNIQUE (ce_trilha, nm_topico),
+    FOREIGN KEY (ce_trilha) REFERENCES tbl_trilha (cp_id_trilha)
+);
+
+CREATE TABLE tbl_submissao (
+    cp_id_submissao BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_trilha BIGINT NOT NULL,
+    titulo_submissao VARCHAR(500) NOT NULL,
+    resumo_submissao VARCHAR(4000) NOT NULL,
+    idioma_submissao CHAR(2) NOT NULL,
+    dt_registro TIMESTAMP NOT NULL,
+    status_submissao VARCHAR(20) NOT NULL
+        CHECK (status_submissao IN ('submetida', 'em_revisao', 'aceita', 'rejeitada')),
+    UNIQUE (cp_id_submissao, ce_trilha),
+    FOREIGN KEY (ce_trilha) REFERENCES tbl_trilha (cp_id_trilha)
+);
+
+CREATE TABLE tbl_pessoa_submissao (
+    ce_pessoa BIGINT NOT NULL,
+    ce_submissao BIGINT NOT NULL,
+    ordem_autoria INTEGER NOT NULL CHECK (ordem_autoria >= 1),
+    ind_responsavel BOOLEAN NOT NULL,
+    PRIMARY KEY (ce_pessoa, ce_submissao),
+    UNIQUE (ce_submissao, ordem_autoria),
+    FOREIGN KEY (ce_pessoa) REFERENCES tbl_pessoa (cp_id_pessoa),
+    FOREIGN KEY (ce_submissao) REFERENCES tbl_submissao (cp_id_submissao)
+);
+
+CREATE TABLE tbl_submissao_topico (
+    ce_submissao BIGINT NOT NULL,
+    ce_topico BIGINT NOT NULL,
+    ce_trilha BIGINT NOT NULL,
+    PRIMARY KEY (ce_submissao, ce_topico),
+    FOREIGN KEY (ce_submissao, ce_trilha) REFERENCES tbl_submissao (cp_id_submissao, ce_trilha),
+    FOREIGN KEY (ce_topico, ce_trilha) REFERENCES tbl_topico (cp_id_topico, ce_trilha)
+);
+
+CREATE TABLE tbl_pessoa_topico (
+    ce_pessoa BIGINT NOT NULL,
+    ce_topico BIGINT NOT NULL,
+    nivel_expertise SMALLINT NOT NULL CHECK (nivel_expertise BETWEEN 1 AND 5),
+    PRIMARY KEY (ce_pessoa, ce_topico),
+    FOREIGN KEY (ce_pessoa) REFERENCES tbl_pessoa (cp_id_pessoa),
+    FOREIGN KEY (ce_topico) REFERENCES tbl_topico (cp_id_topico)
+);
+
+CREATE TABLE tbl_atribuicao_revisao (
+    cp_id_atribuicao BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_pessoa BIGINT NOT NULL,
+    ce_submissao BIGINT NOT NULL,
+    dt_atribuicao TIMESTAMP NOT NULL,
+    tp_origem_atribuicao VARCHAR(20) NOT NULL
+        CHECK (tp_origem_atribuicao IN ('manual', 'automatica', 'importada')),
+    status_aceite VARCHAR(20) NOT NULL
+        CHECK (status_aceite IN ('pendente', 'aceito', 'recusado', 'removido')),
+    dt_resposta TIMESTAMP,
+    UNIQUE (ce_pessoa, ce_submissao),
+    CHECK (dt_resposta IS NULL OR dt_resposta >= dt_atribuicao),
+    CHECK ((status_aceite = 'pendente' AND dt_resposta IS NULL) OR (status_aceite <> 'pendente' AND dt_resposta IS NOT NULL)),
+    FOREIGN KEY (ce_pessoa) REFERENCES tbl_pessoa (cp_id_pessoa),
+    FOREIGN KEY (ce_submissao) REFERENCES tbl_submissao (cp_id_submissao)
+);
+
+CREATE TABLE tbl_conflito_interesse (
+    cp_id_conflito BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_pessoa BIGINT NOT NULL,
+    ce_submissao BIGINT NOT NULL,
+    tp_origem_conflito VARCHAR(20) NOT NULL
+        CHECK (tp_origem_conflito IN ('declarado_autor', 'declarado_revisor', 'automatico', 'coordenacao')),
+    tp_motivo_conflito VARCHAR(30) NOT NULL
+        CHECK (tp_motivo_conflito IN ('autoria', 'vinculo_institucional', 'orientacao', 'coautoria_recente', 'outro')),
+    ds_justificativa VARCHAR(1000),
+    ind_impeditivo BOOLEAN NOT NULL,
+    dt_inicio DATE NOT NULL,
+    dt_fim DATE,
+    UNIQUE (ce_pessoa, ce_submissao, tp_motivo_conflito, dt_inicio),
+    CHECK (dt_fim IS NULL OR dt_fim >= dt_inicio),
+    FOREIGN KEY (ce_pessoa) REFERENCES tbl_pessoa (cp_id_pessoa),
+    FOREIGN KEY (ce_submissao) REFERENCES tbl_submissao (cp_id_submissao)
+);
+
+CREATE TABLE tbl_imp_revisao (
+    cp_id_revisao BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_atribuicao BIGINT NOT NULL UNIQUE,
+    nota_metodologia NUMERIC(4,2) NOT NULL CHECK (nota_metodologia BETWEEN 0 AND 10),
+    nota_originalidade NUMERIC(4,2) NOT NULL CHECK (nota_originalidade BETWEEN 0 AND 10),
+    nota_relevancia NUMERIC(4,2) NOT NULL CHECK (nota_relevancia BETWEEN 0 AND 10),
+    parecer_texto VARCHAR(4000) NOT NULL,
+    dt_revisao TIMESTAMP NOT NULL,
+    recomendacao_final VARCHAR(30) NOT NULL
+        CHECK (recomendacao_final IN ('aceitar', 'aceitar_com_ressalvas', 'rejeitar')),
+    FOREIGN KEY (ce_atribuicao) REFERENCES tbl_atribuicao_revisao (cp_id_atribuicao)
+);
+
+CREATE TABLE tbl_imp_decisao (
+    cp_id_decisao BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    ce_submissao BIGINT NOT NULL,
+    ce_responsavel BIGINT NOT NULL,
+    resultado_decisao VARCHAR(20) NOT NULL
+        CHECK (resultado_decisao IN ('aceita', 'rejeitada', 'revisao_solicitada')),
+    ds_justificativa VARCHAR(2000),
+    dt_decisao TIMESTAMP NOT NULL,
+    UNIQUE (ce_submissao, dt_decisao),
+    FOREIGN KEY (ce_submissao) REFERENCES tbl_submissao (cp_id_submissao),
+    FOREIGN KEY (ce_responsavel) REFERENCES tbl_pessoa (cp_id_pessoa)
+);
+
+CREATE INDEX idx_pessoa_instituicao_instituicao ON tbl_pessoa_instituicao (ce_instituicao);
+CREATE INDEX idx_edicao_evento ON tbl_edicao (ce_evento);
+CREATE INDEX idx_trilha_edicao ON tbl_trilha (ce_edicao);
+CREATE INDEX idx_trilha_coordenador ON tbl_trilha (ce_coordenador);
+CREATE INDEX idx_submissao_trilha ON tbl_submissao (ce_trilha);
+CREATE INDEX idx_submissao_topico_topico ON tbl_submissao_topico (ce_topico);
+CREATE INDEX idx_pessoa_topico_topico ON tbl_pessoa_topico (ce_topico);
+CREATE INDEX idx_atribuicao_submissao ON tbl_atribuicao_revisao (ce_submissao);
+CREATE INDEX idx_conflito_submissao ON tbl_conflito_interesse (ce_submissao);
+CREATE INDEX idx_decisao_responsavel ON tbl_imp_decisao (ce_responsavel);
+\end{lstlisting}
 
 \section*{Anexo B -- Script de população}
 
+Os 15 arquivos \tb{sql/populate\_*.sql} têm \tb{INSERT} de várias linhas e são executados na
+ordem da Tabela~\ref{tab:populacao}. Por serem extensos, estão no repositório e não neste
+texto. O arquivo \tb{sql/validacao\_dados.sql} confere a integridade depois da carga.
+
+\pendente{link público dos scripts de população (sem autenticação)}
+
 \section*{Anexo C -- Consultas}
+
+O mesmo texto está em \tb{sql/consultas.sql}.
+
+\paragraph{I01}
+\begin{lstlisting}
+SELECT ev.sg_evento, e.ano_edicao, t.nm_trilha, COUNT(s.cp_id_submissao) AS total_submissoes
+FROM tbl_trilha t
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_evento ev ON ev.cp_id_evento = e.ce_evento
+LEFT JOIN tbl_submissao s ON s.ce_trilha = t.cp_id_trilha
+GROUP BY ev.sg_evento, e.ano_edicao, t.cp_id_trilha, t.nm_trilha
+ORDER BY ev.sg_evento, e.ano_edicao, t.nm_trilha;
+\end{lstlisting}
+\paragraph{I02}
+\begin{lstlisting}
+SELECT t.cp_id_trilha, t.nm_trilha, e.ano_edicao,
+       COUNT(s.cp_id_submissao) AS registradas,
+       SUM(CASE WHEN CAST(s.dt_registro AS DATE) BETWEEN t.dt_inicio_submissao AND t.dt_fim_submissao THEN 1 ELSE 0 END) AS dentro_do_prazo
+FROM tbl_trilha t
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_submissao s ON s.ce_trilha = t.cp_id_trilha
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY e.ano_edicao, t.nm_trilha;
+\end{lstlisting}
+\paragraph{I03}
+\begin{lstlisting}
+SELECT tp.cp_id_topico, tp.nm_topico, t.nm_trilha, COUNT(st.ce_submissao) AS total_submissoes
+FROM tbl_topico tp
+JOIN tbl_trilha t ON t.cp_id_trilha = tp.ce_trilha
+LEFT JOIN tbl_submissao_topico st ON st.ce_topico = tp.cp_id_topico
+GROUP BY tp.cp_id_topico, tp.nm_topico, t.nm_trilha
+ORDER BY total_submissoes DESC, tp.cp_id_topico
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I04}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, COUNT(a.cp_id_atribuicao) AS total_aceitas
+FROM tbl_pessoa p
+JOIN tbl_atribuicao_revisao a ON a.ce_pessoa = p.cp_id_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+WHERE a.status_aceite = 'aceito'
+GROUP BY p.cp_id_pessoa, p.nm_pessoa
+ORDER BY total_aceitas DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I05}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, p.nm_pessoa, COUNT(*) AS carga
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+WHERE a.status_aceite = 'aceito'
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao, p.cp_id_pessoa, p.nm_pessoa
+HAVING COUNT(*) > 8
+ORDER BY carga DESC, p.nm_pessoa;
+\end{lstlisting}
+\paragraph{I06}
+\begin{lstlisting}
+SELECT s.cp_id_submissao, t.nm_trilha, t.nr_revisores_desejado, COUNT(a.cp_id_atribuicao) AS revisores_aceitos
+FROM tbl_submissao s
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+LEFT JOIN tbl_atribuicao_revisao a ON a.ce_submissao = s.cp_id_submissao AND a.status_aceite = 'aceito'
+GROUP BY s.cp_id_submissao, t.nm_trilha, t.nr_revisores_desejado
+HAVING COUNT(a.cp_id_atribuicao) < t.nr_revisores_desejado
+ORDER BY t.nm_trilha, s.cp_id_submissao;
+\end{lstlisting}
+\paragraph{I07}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, COUNT(*) AS revisoes_pendentes
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+LEFT JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+WHERE a.status_aceite = 'aceito' AND r.cp_id_revisao IS NULL
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY revisoes_pendentes DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{I08}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, COUNT(*) AS revisoes_atrasadas
+FROM tbl_imp_revisao r
+JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+WHERE EXTRACT(DAY FROM (r.dt_revisao - a.dt_resposta)) > 21
+GROUP BY p.cp_id_pessoa, p.nm_pessoa
+ORDER BY revisoes_atrasadas DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I09}
+\begin{lstlisting}
+SELECT t.nm_trilha, tp.nm_topico, COUNT(pt.ce_pessoa) AS especialistas
+FROM tbl_topico tp
+JOIN tbl_trilha t ON t.cp_id_trilha = tp.ce_trilha
+LEFT JOIN tbl_pessoa_topico pt ON pt.ce_topico = tp.cp_id_topico AND pt.nivel_expertise >= 4
+GROUP BY t.cp_id_trilha, t.nm_trilha, tp.cp_id_topico, tp.nm_topico
+ORDER BY especialistas, t.nm_trilha, tp.nm_topico
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I10}
+\begin{lstlisting}
+SELECT c.tp_origem_conflito, c.tp_motivo_conflito, COUNT(*) AS total,
+       SUM(CASE WHEN c.ind_impeditivo THEN 1 ELSE 0 END) AS impeditivos
+FROM tbl_conflito_interesse c
+JOIN tbl_submissao s ON s.cp_id_submissao = c.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+GROUP BY c.tp_origem_conflito, c.tp_motivo_conflito
+ORDER BY total DESC;
+\end{lstlisting}
+\paragraph{I11}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, r.recomendacao_final, COUNT(*) AS total
+FROM tbl_imp_revisao r
+JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao, r.recomendacao_final
+ORDER BY t.nm_trilha, e.ano_edicao, r.recomendacao_final;
+\end{lstlisting}
+\paragraph{I12}
+\begin{lstlisting}
+SELECT s.cp_id_submissao, s.titulo_submissao, COUNT(r.cp_id_revisao) AS revisoes,
+       ROUND(MAX((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3)
+           - MIN((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3), 2) AS divergencia
+FROM tbl_submissao s
+JOIN tbl_atribuicao_revisao a ON a.ce_submissao = s.cp_id_submissao
+JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+GROUP BY s.cp_id_submissao, s.titulo_submissao
+HAVING COUNT(r.cp_id_revisao) >= 2
+ORDER BY divergencia DESC, s.cp_id_submissao
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I13}
+\begin{lstlisting}
+SELECT ev.sg_evento, t.nm_trilha, e.ano_edicao, COUNT(*) AS decididas,
+       SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) AS aceitas,
+       ROUND(100.0 * SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*), 2) AS taxa_aceitacao
+FROM tbl_submissao s
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_evento ev ON ev.cp_id_evento = e.ce_evento
+WHERE s.status_submissao IN ('aceita', 'rejeitada')
+GROUP BY ev.sg_evento, t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY taxa_aceitacao DESC, ev.sg_evento, t.nm_trilha;
+\end{lstlisting}
+\paragraph{I14}
+\begin{lstlisting}
+SELECT tp.nm_topico, COUNT(*) AS decididas,
+       ROUND(100.0 * SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*), 2) AS taxa_aceitacao
+FROM tbl_topico tp
+JOIN tbl_submissao_topico st ON st.ce_topico = tp.cp_id_topico
+JOIN tbl_submissao s ON s.cp_id_submissao = st.ce_submissao
+WHERE s.status_submissao IN ('aceita', 'rejeitada')
+GROUP BY tp.nm_topico
+ORDER BY taxa_aceitacao DESC, tp.nm_topico;
+\end{lstlisting}
+\paragraph{I15}
+\begin{lstlisting}
+SELECT e.ano_edicao, s.idioma_submissao, COUNT(*) AS total
+FROM tbl_submissao s
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+GROUP BY e.ano_edicao, s.idioma_submissao
+ORDER BY e.ano_edicao, total DESC;
+\end{lstlisting}
+\paragraph{I16}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, p.pais_pessoa, COUNT(ps.ce_submissao) AS total_submissoes
+FROM tbl_pessoa p
+JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = p.cp_id_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = ps.ce_submissao
+GROUP BY p.cp_id_pessoa, p.nm_pessoa, p.pais_pessoa
+HAVING COUNT(ps.ce_submissao) >= 3
+ORDER BY total_submissoes DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I17}
+\begin{lstlisting}
+SELECT i.nm_instituicao, i.pais_instituicao, COUNT(DISTINCT s.cp_id_submissao) AS total_submissoes
+FROM tbl_instituicao i
+JOIN tbl_pessoa_instituicao vi ON vi.ce_instituicao = i.cp_id_instituicao
+JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = vi.ce_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = ps.ce_submissao
+ AND CAST(s.dt_registro AS DATE) BETWEEN vi.dt_inicio AND COALESCE(vi.dt_fim, DATE '9999-12-31')
+GROUP BY i.cp_id_instituicao, i.nm_instituicao, i.pais_instituicao
+ORDER BY total_submissoes DESC, i.cp_id_instituicao
+FETCH FIRST 30 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I18}
+\begin{lstlisting}
+SELECT s.cp_id_submissao, s.titulo_submissao,
+       COUNT(DISTINCT ps.ce_pessoa) AS autores,
+       COUNT(DISTINCT vi.ce_instituicao) AS instituicoes
+FROM tbl_submissao s
+JOIN tbl_pessoa_submissao ps ON ps.ce_submissao = s.cp_id_submissao
+JOIN tbl_pessoa_instituicao vi ON vi.ce_pessoa = ps.ce_pessoa
+ AND CAST(s.dt_registro AS DATE) BETWEEN vi.dt_inicio AND COALESCE(vi.dt_fim, DATE '9999-12-31')
+GROUP BY s.cp_id_submissao, s.titulo_submissao
+ORDER BY instituicoes DESC, s.cp_id_submissao
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I19}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, p.nm_pessoa, COUNT(*) AS carga,
+       RANK() OVER (PARTITION BY t.cp_id_trilha ORDER BY COUNT(*) DESC) AS posicao
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+WHERE a.status_aceite = 'aceito'
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao, p.cp_id_pessoa, p.nm_pessoa
+ORDER BY t.cp_id_trilha, posicao, p.cp_id_pessoa
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I20}
+\begin{lstlisting}
+SELECT t.nm_trilha, s.cp_id_submissao,
+       ROUND(AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3), 2) AS nota_media,
+       RANK() OVER (PARTITION BY t.cp_id_trilha ORDER BY AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) DESC) AS posicao
+FROM tbl_imp_revisao r
+JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+GROUP BY t.cp_id_trilha, t.nm_trilha, s.cp_id_submissao
+ORDER BY t.cp_id_trilha, posicao, s.cp_id_submissao
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I21}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, COUNT(*) AS recusas, COUNT(DISTINCT t.cp_id_trilha) AS trilhas
+FROM tbl_atribuicao_revisao a
+JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+WHERE a.status_aceite = 'recusado'
+GROUP BY p.cp_id_pessoa, p.nm_pessoa
+HAVING COUNT(*) >= 2
+ORDER BY recusas DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I22}
+\begin{lstlisting}
+SELECT a.tp_origem_atribuicao, a.status_aceite, COUNT(*) AS total,
+       ROUND(AVG(EXTRACT(DAY FROM (a.dt_resposta - a.dt_atribuicao)) * 24
+               + EXTRACT(HOUR FROM (a.dt_resposta - a.dt_atribuicao))), 1) AS horas_medias_resposta
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+WHERE a.dt_resposta IS NOT NULL
+GROUP BY a.tp_origem_atribuicao, a.status_aceite
+ORDER BY a.tp_origem_atribuicao, a.status_aceite;
+\end{lstlisting}
+\paragraph{I23}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, a.tp_origem_atribuicao, COUNT(*) AS total
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao, a.tp_origem_atribuicao
+ORDER BY t.nm_trilha, e.ano_edicao, a.tp_origem_atribuicao;
+\end{lstlisting}
+\paragraph{I24}
+\begin{lstlisting}
+SELECT pt.nivel_expertise, COUNT(*) AS revisoes,
+       ROUND(AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3), 2) AS nota_media
+FROM tbl_imp_revisao r
+JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+JOIN tbl_submissao_topico st ON st.ce_submissao = a.ce_submissao
+JOIN tbl_pessoa_topico pt ON pt.ce_pessoa = a.ce_pessoa AND pt.ce_topico = st.ce_topico
+GROUP BY pt.nivel_expertise
+ORDER BY pt.nivel_expertise;
+\end{lstlisting}
+\paragraph{I25}
+\begin{lstlisting}
+SELECT a.tp_origem_atribuicao, COUNT(DISTINCT a.cp_id_atribuicao) AS atribuicoes,
+       COUNT(pt.ce_topico) AS topicos_em_comum,
+       ROUND(1.0 * COUNT(pt.ce_topico) / COUNT(DISTINCT a.cp_id_atribuicao), 3) AS media_topicos_em_comum
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao_topico st ON st.ce_submissao = a.ce_submissao
+LEFT JOIN tbl_pessoa_topico pt ON pt.ce_pessoa = a.ce_pessoa AND pt.ce_topico = st.ce_topico
+GROUP BY a.tp_origem_atribuicao
+ORDER BY a.tp_origem_atribuicao;
+\end{lstlisting}
+\paragraph{I26}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, COUNT(DISTINCT t.cp_id_trilha) AS trilhas, COUNT(s.cp_id_submissao) AS submissoes
+FROM tbl_pessoa p
+JOIN tbl_trilha t ON t.ce_coordenador = p.cp_id_pessoa
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+LEFT JOIN tbl_submissao s ON s.ce_trilha = t.cp_id_trilha
+GROUP BY p.cp_id_pessoa, p.nm_pessoa
+ORDER BY submissoes DESC, p.cp_id_pessoa
+FETCH FIRST 30 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I27}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, COUNT(*) AS conflitos_vigentes
+FROM tbl_conflito_interesse c
+JOIN tbl_submissao s ON s.cp_id_submissao = c.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+WHERE c.ind_impeditivo AND (c.dt_fim IS NULL OR c.dt_fim >= CURRENT_DATE)
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY conflitos_vigentes DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{I28}
+\begin{lstlisting}
+SELECT c.tp_motivo_conflito,
+       CASE WHEN c.dt_fim IS NULL THEN 'sem_prazo'
+            WHEN c.dt_fim >= CURRENT_DATE THEN 'temporario_vigente'
+            ELSE 'temporario_expirado' END AS situacao,
+       COUNT(*) AS total
+FROM tbl_conflito_interesse c
+JOIN tbl_submissao s ON s.cp_id_submissao = c.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+GROUP BY c.tp_motivo_conflito,
+         CASE WHEN c.dt_fim IS NULL THEN 'sem_prazo'
+              WHEN c.dt_fim >= CURRENT_DATE THEN 'temporario_vigente'
+              ELSE 'temporario_expirado' END
+ORDER BY c.tp_motivo_conflito, situacao;
+\end{lstlisting}
+\paragraph{I29}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, COUNT(vi.cp_id_vinculo) AS vinculos, COUNT(DISTINCT i.cp_id_instituicao) AS instituicoes
+FROM tbl_pessoa p
+JOIN tbl_pessoa_instituicao vi ON vi.ce_pessoa = p.cp_id_pessoa
+JOIN tbl_instituicao i ON i.cp_id_instituicao = vi.ce_instituicao
+GROUP BY p.cp_id_pessoa, p.nm_pessoa
+HAVING COUNT(DISTINCT i.cp_id_instituicao) >= 3
+ORDER BY vinculos DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I30}
+\begin{lstlisting}
+SELECT p.nm_pessoa AS coordenador, d.resultado_decisao, COUNT(*) AS total
+FROM tbl_imp_decisao d
+JOIN tbl_pessoa p ON p.cp_id_pessoa = d.ce_responsavel
+JOIN tbl_submissao s ON s.cp_id_submissao = d.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+GROUP BY p.cp_id_pessoa, p.nm_pessoa, d.resultado_decisao
+ORDER BY total DESC, p.cp_id_pessoa, d.resultado_decisao
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A01}
+\begin{lstlisting}
+SELECT x.nm_trilha, x.cp_id_submissao, x.nota_media, x.posicao
+FROM (
+    SELECT t.nm_trilha, t.cp_id_trilha, s.cp_id_submissao,
+           ROUND(AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3), 2) AS nota_media,
+           RANK() OVER (PARTITION BY t.cp_id_trilha ORDER BY AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) DESC) AS posicao
+    FROM tbl_imp_revisao r
+    JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+    GROUP BY t.cp_id_trilha, t.nm_trilha, s.cp_id_submissao
+) x
+WHERE x.posicao <= 3
+ORDER BY x.cp_id_trilha, x.posicao, x.cp_id_submissao;
+\end{lstlisting}
+\paragraph{A02}
+\begin{lstlisting}
+WITH carga AS (
+    SELECT t.cp_id_trilha, t.nm_trilha, p.cp_id_pessoa, p.nm_pessoa, COUNT(*) AS total
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+    JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+    WHERE a.status_aceite = 'aceito'
+    GROUP BY t.cp_id_trilha, t.nm_trilha, p.cp_id_pessoa, p.nm_pessoa
+)
+SELECT c.nm_trilha, c.nm_pessoa, c.total, ROUND(m.media_trilha, 2) AS media_trilha
+FROM carga c
+JOIN (SELECT k.cp_id_trilha, AVG(k.total) AS media_trilha FROM carga k GROUP BY k.cp_id_trilha) m
+  ON m.cp_id_trilha = c.cp_id_trilha
+WHERE c.total > m.media_trilha
+ORDER BY c.total DESC, c.cp_id_pessoa
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A03}
+\begin{lstlisting}
+WITH divergencia AS (
+    SELECT s.cp_id_submissao, s.ce_trilha,
+           MAX((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3)
+         - MIN((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) AS valor
+    FROM tbl_submissao s
+    JOIN tbl_atribuicao_revisao a ON a.ce_submissao = s.cp_id_submissao
+    JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+    GROUP BY s.cp_id_submissao, s.ce_trilha
+    HAVING COUNT(*) >= 2
+)
+SELECT t.nm_trilha, d.cp_id_submissao, ROUND(d.valor, 2) AS divergencia
+FROM divergencia d
+JOIN tbl_trilha t ON t.cp_id_trilha = d.ce_trilha
+WHERE d.valor > (SELECT AVG(d2.valor) FROM divergencia d2 WHERE d2.ce_trilha = d.ce_trilha)
+ORDER BY d.valor DESC, d.cp_id_submissao
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A04}
+\begin{lstlisting}
+SELECT s.cp_id_submissao, t.nm_trilha, t.nr_revisores_desejado,
+       (SELECT COUNT(*) FROM tbl_atribuicao_revisao a
+         WHERE a.ce_submissao = s.cp_id_submissao AND a.status_aceite = 'aceito') AS revisores_aceitos,
+       (SELECT COUNT(*) FROM tbl_imp_revisao r
+          JOIN tbl_atribuicao_revisao a2 ON a2.cp_id_atribuicao = r.ce_atribuicao
+         WHERE a2.ce_submissao = s.cp_id_submissao) AS revisoes_entregues
+FROM tbl_submissao s
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+WHERE s.status_submissao = 'em_revisao'
+  AND (SELECT COUNT(*) FROM tbl_atribuicao_revisao a3
+        WHERE a3.ce_submissao = s.cp_id_submissao AND a3.status_aceite = 'aceito') < t.nr_revisores_desejado
+ORDER BY t.nm_trilha, s.cp_id_submissao;
+\end{lstlisting}
+\paragraph{A05}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, COUNT(*) AS aceitas_sem_revisao
+FROM tbl_pessoa p
+JOIN tbl_atribuicao_revisao a ON a.ce_pessoa = p.cp_id_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+WHERE a.status_aceite = 'aceito'
+  AND NOT EXISTS (SELECT 1 FROM tbl_imp_revisao r WHERE r.ce_atribuicao = a.cp_id_atribuicao)
+GROUP BY p.cp_id_pessoa, p.nm_pessoa
+ORDER BY aceitas_sem_revisao DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A06}
+\begin{lstlisting}
+SELECT t.nm_trilha, p.nm_pessoa, s.cp_id_submissao, a.status_aceite,
+       COUNT(*) OVER () AS total_ocorrencias
+FROM tbl_atribuicao_revisao a
+JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+WHERE a.status_aceite = 'aceito'
+  AND EXISTS (SELECT 1 FROM tbl_conflito_interesse c
+               WHERE c.ce_pessoa = a.ce_pessoa AND c.ce_submissao = a.ce_submissao AND NOT c.ind_impeditivo)
+ORDER BY t.nm_trilha, s.cp_id_submissao
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A07}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, COUNT(*) AS atribuicoes_sem_aderencia
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+WHERE NOT EXISTS (SELECT 1
+                    FROM tbl_submissao_topico st
+                    JOIN tbl_pessoa_topico pt ON pt.ce_topico = st.ce_topico
+                   WHERE st.ce_submissao = a.ce_submissao AND pt.ce_pessoa = a.ce_pessoa)
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY atribuicoes_sem_aderencia DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{A08}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao,
+       ROUND(100.0 * SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*), 2) AS taxa_trilha
+FROM tbl_submissao s
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+WHERE s.status_submissao IN ('aceita', 'rejeitada')
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+HAVING 100.0 * SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*) >
+       (SELECT 100.0 * SUM(CASE WHEN g.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*)
+          FROM tbl_submissao g WHERE g.status_submissao IN ('aceita', 'rejeitada'))
+ORDER BY taxa_trilha DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{A09}
+\begin{lstlisting}
+SELECT tp.nm_topico, COUNT(*) AS decididas,
+       ROUND(100.0 * SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*), 2) AS taxa_aceitacao
+FROM tbl_topico tp
+JOIN tbl_submissao_topico st ON st.ce_topico = tp.cp_id_topico
+JOIN tbl_submissao s ON s.cp_id_submissao = st.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+WHERE s.status_submissao IN ('aceita', 'rejeitada')
+GROUP BY tp.nm_topico
+HAVING 100.0 * SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*) >
+       (SELECT 100.0 * SUM(CASE WHEN g.status_submissao = 'aceita' THEN 1 ELSE 0 END) / COUNT(*)
+          FROM tbl_submissao g WHERE g.status_submissao IN ('aceita', 'rejeitada'))
+ORDER BY taxa_aceitacao DESC, tp.nm_topico;
+\end{lstlisting}
+\paragraph{A10}
+\begin{lstlisting}
+SELECT e.ano_edicao, EXTRACT(MONTH FROM s.dt_registro) AS mes, COUNT(*) AS no_mes,
+       SUM(COUNT(*)) OVER (PARTITION BY e.ano_edicao ORDER BY EXTRACT(MONTH FROM s.dt_registro)) AS acumulado
+FROM tbl_submissao s
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+GROUP BY e.ano_edicao, EXTRACT(MONTH FROM s.dt_registro)
+ORDER BY e.ano_edicao, mes;
+\end{lstlisting}
+\paragraph{A11}
+\begin{lstlisting}
+SELECT r.pais_instituicao, r.nm_instituicao, r.aceitas, r.posicao
+FROM (
+    SELECT i.pais_instituicao, i.nm_instituicao, COUNT(DISTINCT s.cp_id_submissao) AS aceitas,
+           RANK() OVER (PARTITION BY i.pais_instituicao ORDER BY COUNT(DISTINCT s.cp_id_submissao) DESC) AS posicao
+    FROM tbl_instituicao i
+    JOIN tbl_pessoa_instituicao vi ON vi.ce_instituicao = i.cp_id_instituicao
+    JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = vi.ce_pessoa
+    JOIN tbl_submissao s ON s.cp_id_submissao = ps.ce_submissao
+     AND s.status_submissao = 'aceita'
+     AND CAST(s.dt_registro AS DATE) BETWEEN vi.dt_inicio AND COALESCE(vi.dt_fim, DATE '9999-12-31')
+    GROUP BY i.cp_id_instituicao, i.pais_instituicao, i.nm_instituicao
+) r
+WHERE r.posicao = 1
+ORDER BY r.aceitas DESC, r.pais_instituicao
+FETCH FIRST 30 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A12}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, COUNT(*) AS submissoes,
+       SUM(CASE WHEN s.status_submissao = 'aceita' THEN 1 ELSE 0 END) AS aceitas
+FROM tbl_pessoa p
+JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = p.cp_id_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = ps.ce_submissao
+WHERE p.cp_id_pessoa IN (SELECT ps2.ce_pessoa FROM tbl_pessoa_submissao ps2
+                          GROUP BY ps2.ce_pessoa HAVING COUNT(*) >= 3)
+GROUP BY p.cp_id_pessoa, p.nm_pessoa
+ORDER BY aceitas DESC, submissoes DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A13}
+\begin{lstlisting}
+SELECT s.cp_id_submissao, d.resultado_decisao,
+       SUM(CASE WHEN r.recomendacao_final = 'rejeitar' THEN 1 ELSE 0 END) AS recomendacoes_rejeitar,
+       SUM(CASE WHEN r.recomendacao_final = 'aceitar' THEN 1 ELSE 0 END) AS recomendacoes_aceitar
+FROM tbl_submissao s
+JOIN tbl_imp_decisao d ON d.ce_submissao = s.cp_id_submissao
+JOIN tbl_atribuicao_revisao a ON a.ce_submissao = s.cp_id_submissao
+JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+WHERE d.resultado_decisao = 'aceita'
+  AND d.dt_decisao = (SELECT MAX(d2.dt_decisao) FROM tbl_imp_decisao d2 WHERE d2.ce_submissao = s.cp_id_submissao)
+GROUP BY s.cp_id_submissao, d.resultado_decisao
+HAVING SUM(CASE WHEN r.recomendacao_final = 'rejeitar' THEN 1 ELSE 0 END) >
+       SUM(CASE WHEN r.recomendacao_final = 'aceitar' THEN 1 ELSE 0 END)
+ORDER BY s.cp_id_submissao;
+\end{lstlisting}
+\paragraph{A14}
+\begin{lstlisting}
+SELECT d.ce_submissao, d.dt_decisao, d.resultado_decisao,
+       LAG(d.resultado_decisao) OVER (PARTITION BY d.ce_submissao ORDER BY d.dt_decisao) AS decisao_anterior,
+       p.nm_pessoa AS responsavel
+FROM tbl_imp_decisao d
+JOIN tbl_pessoa p ON p.cp_id_pessoa = d.ce_responsavel
+JOIN tbl_submissao s ON s.cp_id_submissao = d.ce_submissao
+WHERE d.ce_submissao IN (SELECT d2.ce_submissao FROM tbl_imp_decisao d2
+                          GROUP BY d2.ce_submissao HAVING COUNT(*) > 1)
+ORDER BY d.ce_submissao, d.dt_decisao
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A15}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, COUNT(*) AS submissoes,
+       ROUND(AVG(EXTRACT(DAY FROM (u.dt_decisao - u.ultima_revisao))), 1) AS dias_medios
+FROM (
+    SELECT s.cp_id_submissao, s.ce_trilha, MAX(r.dt_revisao) AS ultima_revisao,
+           (SELECT MAX(d.dt_decisao) FROM tbl_imp_decisao d WHERE d.ce_submissao = s.cp_id_submissao) AS dt_decisao
+    FROM tbl_submissao s
+    JOIN tbl_atribuicao_revisao a ON a.ce_submissao = s.cp_id_submissao
+    JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+    GROUP BY s.cp_id_submissao, s.ce_trilha
+) u
+JOIN tbl_trilha t ON t.cp_id_trilha = u.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+WHERE u.dt_decisao IS NOT NULL
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY dias_medios DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{A16}
+\begin{lstlisting}
+SELECT ev.sg_evento, e.ano_edicao, COUNT(DISTINCT p.cp_id_pessoa) AS autores_que_tambem_revisam
+FROM tbl_pessoa p
+JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = p.cp_id_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = ps.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_evento ev ON ev.cp_id_evento = e.ce_evento
+WHERE EXISTS (SELECT 1
+                FROM tbl_atribuicao_revisao a
+                JOIN tbl_submissao s2 ON s2.cp_id_submissao = a.ce_submissao
+                JOIN tbl_trilha t2 ON t2.cp_id_trilha = s2.ce_trilha
+               WHERE a.ce_pessoa = p.cp_id_pessoa AND t2.ce_edicao = t.ce_edicao AND a.status_aceite = 'aceito')
+GROUP BY ev.sg_evento, e.cp_id_edicao, e.ano_edicao
+ORDER BY ev.sg_evento, e.ano_edicao;
+\end{lstlisting}
+\paragraph{A17}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, COUNT(*) AS autores_revisando_propria_submissao
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+WHERE EXISTS (SELECT 1 FROM tbl_pessoa_submissao ps
+               WHERE ps.ce_submissao = a.ce_submissao AND ps.ce_pessoa = a.ce_pessoa)
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY autores_revisando_propria_submissao DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{A18}
+\begin{lstlisting}
+SELECT t.nm_trilha, tp.nm_topico, COUNT(st.ce_submissao) AS submissoes
+FROM tbl_topico tp
+JOIN tbl_trilha t ON t.cp_id_trilha = tp.ce_trilha
+LEFT JOIN tbl_submissao_topico st ON st.ce_topico = tp.cp_id_topico
+WHERE NOT EXISTS (SELECT 1 FROM tbl_pessoa_topico pt
+                   WHERE pt.ce_topico = tp.cp_id_topico AND pt.nivel_expertise = 5)
+GROUP BY t.cp_id_trilha, t.nm_trilha, tp.cp_id_topico, tp.nm_topico
+ORDER BY submissoes DESC, t.nm_trilha, tp.nm_topico;
+\end{lstlisting}
+\paragraph{A19}
+\begin{lstlisting}
+WITH media_revisor AS (
+    SELECT t.cp_id_trilha, t.nm_trilha, p.cp_id_pessoa, p.nm_pessoa, COUNT(*) AS revisoes,
+           AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) AS nota_media
+    FROM tbl_imp_revisao r
+    JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+    JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+    GROUP BY t.cp_id_trilha, t.nm_trilha, p.cp_id_pessoa, p.nm_pessoa
+    HAVING COUNT(*) >= 2
+)
+SELECT x.nm_trilha, x.nm_pessoa, x.revisoes, ROUND(x.nota_media, 2) AS nota_media, ROUND(x.media_trilha, 2) AS media_trilha
+FROM (
+    SELECT m.*, AVG(m.nota_media) OVER (PARTITION BY m.cp_id_trilha) AS media_trilha
+    FROM media_revisor m
+) x
+WHERE x.nota_media < x.media_trilha - 1
+ORDER BY x.media_trilha - x.nota_media DESC, x.cp_id_pessoa
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A20}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, COUNT(DISTINCT a.cp_id_atribuicao) AS atribuicoes_sem_conflito_registrado
+FROM tbl_atribuicao_revisao a
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_pessoa_submissao ps ON ps.ce_submissao = s.cp_id_submissao
+JOIN tbl_pessoa_instituicao va ON va.ce_pessoa = a.ce_pessoa
+ AND CAST(s.dt_registro AS DATE) BETWEEN va.dt_inicio AND COALESCE(va.dt_fim, DATE '9999-12-31')
+JOIN tbl_pessoa_instituicao vb ON vb.ce_pessoa = ps.ce_pessoa AND vb.ce_instituicao = va.ce_instituicao
+ AND CAST(s.dt_registro AS DATE) BETWEEN vb.dt_inicio AND COALESCE(vb.dt_fim, DATE '9999-12-31')
+WHERE NOT EXISTS (SELECT 1 FROM tbl_conflito_interesse c
+                   WHERE c.ce_pessoa = a.ce_pessoa AND c.ce_submissao = a.ce_submissao
+                     AND c.tp_motivo_conflito = 'vinculo_institucional')
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY atribuicoes_sem_conflito_registrado DESC, t.nm_trilha;
+\end{lstlisting}
 
 \section*{Anexo D -- Scripts de otimização e medição}
 
+As consultas originais estão no Anexo~C. Abaixo, os índices e as 20 reescritas. Os arquivos
+estão em \tb{sql/otimizacao/}, com as versões originais em \tb{baseline/} e as reescritas em
+\tb{algebra/}. A medição foi feita com o cliente \tb{psql} do PostgreSQL, executando cada
+arquivo 21 vezes com \tb{\textbackslash timing}. Os resultados brutos estão em
+\tb{docs/resultados/}.
+
+\paragraph{Índices}
+\begin{lstlisting}
+CREATE INDEX idx_atrib_status_sub_pessoa ON tbl_atribuicao_revisao (status_aceite, ce_submissao, ce_pessoa);
+CREATE INDEX idx_atrib_pessoa_sub ON tbl_atribuicao_revisao (ce_pessoa, ce_submissao);
+CREATE INDEX idx_subtopico_topico_sub ON tbl_submissao_topico (ce_topico, ce_submissao);
+CREATE INDEX idx_pessoatopico_topico_pessoa ON tbl_pessoa_topico (ce_topico, ce_pessoa);
+CREATE INDEX idx_conflito_pessoa_sub ON tbl_conflito_interesse (ce_pessoa, ce_submissao);
+CREATE INDEX idx_submissao_status_trilha ON tbl_submissao (status_submissao, ce_trilha);
+CREATE INDEX idx_pessoainst_pessoa_inst ON tbl_pessoa_instituicao (ce_pessoa, ce_instituicao, dt_inicio, dt_fim);
+CREATE INDEX idx_decisao_sub_data ON tbl_imp_decisao (ce_submissao, dt_decisao);
+\end{lstlisting}
+
+\paragraph{I05}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, p.nm_pessoa, x.carga
+FROM (
+    SELECT s.ce_trilha, a.ce_pessoa, COUNT(*) AS carga
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    WHERE a.status_aceite = 'aceito'
+    GROUP BY s.ce_trilha, a.ce_pessoa
+    HAVING COUNT(*) > 8
+) x
+JOIN tbl_trilha t ON t.cp_id_trilha = x.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_pessoa p ON p.cp_id_pessoa = x.ce_pessoa
+ORDER BY x.carga DESC, p.nm_pessoa;
+\end{lstlisting}
+\paragraph{I11}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, x.recomendacao_final, x.total
+FROM (
+    SELECT s.ce_trilha, r.recomendacao_final, COUNT(*) AS total
+    FROM tbl_imp_revisao r
+    JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    GROUP BY s.ce_trilha, r.recomendacao_final
+) x
+JOIN tbl_trilha t ON t.cp_id_trilha = x.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+ORDER BY t.nm_trilha, e.ano_edicao, x.recomendacao_final;
+\end{lstlisting}
+\paragraph{I12}
+\begin{lstlisting}
+SELECT s.cp_id_submissao, s.titulo_submissao, x.revisoes,
+       ROUND(x.maxima - x.minima, 2) AS divergencia
+FROM (
+    SELECT a.ce_submissao, COUNT(r.cp_id_revisao) AS revisoes,
+           MAX((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) AS maxima,
+           MIN((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) AS minima
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+    GROUP BY a.ce_submissao
+    HAVING COUNT(r.cp_id_revisao) >= 2
+) x
+JOIN tbl_submissao s ON s.cp_id_submissao = x.ce_submissao
+ORDER BY divergencia DESC, s.cp_id_submissao
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I17}
+\begin{lstlisting}
+SELECT i.nm_instituicao, i.pais_instituicao, x.total_submissoes
+FROM (
+    SELECT vi.ce_instituicao, COUNT(DISTINCT s.cp_id_submissao) AS total_submissoes
+    FROM tbl_pessoa_instituicao vi
+    JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = vi.ce_pessoa
+    JOIN tbl_submissao s ON s.cp_id_submissao = ps.ce_submissao
+     AND CAST(s.dt_registro AS DATE) BETWEEN vi.dt_inicio AND COALESCE(vi.dt_fim, DATE '9999-12-31')
+    GROUP BY vi.ce_instituicao
+) x
+JOIN tbl_instituicao i ON i.cp_id_instituicao = x.ce_instituicao
+ORDER BY x.total_submissoes DESC, i.cp_id_instituicao
+FETCH FIRST 30 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I18}
+\begin{lstlisting}
+SELECT s.cp_id_submissao, s.titulo_submissao, x.autores, x.instituicoes
+FROM (
+    SELECT ps.ce_submissao,
+           COUNT(DISTINCT ps.ce_pessoa) AS autores,
+           COUNT(DISTINCT vi.ce_instituicao) AS instituicoes
+    FROM tbl_pessoa_submissao ps
+    JOIN (SELECT cp_id_submissao, CAST(dt_registro AS DATE) AS dt FROM tbl_submissao) d
+      ON d.cp_id_submissao = ps.ce_submissao
+    JOIN tbl_pessoa_instituicao vi ON vi.ce_pessoa = ps.ce_pessoa
+     AND d.dt BETWEEN vi.dt_inicio AND COALESCE(vi.dt_fim, DATE '9999-12-31')
+    GROUP BY ps.ce_submissao
+) x
+JOIN tbl_submissao s ON s.cp_id_submissao = x.ce_submissao
+ORDER BY x.instituicoes DESC, s.cp_id_submissao
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{I22}
+\begin{lstlisting}
+SELECT a.tp_origem_atribuicao, a.status_aceite, COUNT(*) AS total,
+       ROUND(AVG(EXTRACT(DAY FROM (a.dt_resposta - a.dt_atribuicao)) * 24
+               + EXTRACT(HOUR FROM (a.dt_resposta - a.dt_atribuicao))), 1) AS horas_medias_resposta
+FROM tbl_atribuicao_revisao a
+WHERE a.dt_resposta IS NOT NULL
+GROUP BY a.tp_origem_atribuicao, a.status_aceite
+ORDER BY a.tp_origem_atribuicao, a.status_aceite;
+\end{lstlisting}
+\paragraph{I23}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, x.tp_origem_atribuicao, x.total
+FROM (
+    SELECT s.ce_trilha, a.tp_origem_atribuicao, COUNT(*) AS total
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    GROUP BY s.ce_trilha, a.tp_origem_atribuicao
+) x
+JOIN tbl_trilha t ON t.cp_id_trilha = x.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+ORDER BY t.nm_trilha, e.ano_edicao, x.tp_origem_atribuicao;
+\end{lstlisting}
+\paragraph{I24}
+\begin{lstlisting}
+SELECT pt.nivel_expertise, COUNT(*) AS revisoes,
+       ROUND(AVG(x.nota), 2) AS nota_media
+FROM (
+    SELECT a.ce_pessoa, a.ce_submissao,
+           (r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3 AS nota
+    FROM tbl_imp_revisao r
+    JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+) x
+JOIN tbl_submissao_topico st ON st.ce_submissao = x.ce_submissao
+JOIN tbl_pessoa_topico pt ON pt.ce_pessoa = x.ce_pessoa AND pt.ce_topico = st.ce_topico
+GROUP BY pt.nivel_expertise
+ORDER BY pt.nivel_expertise;
+\end{lstlisting}
+\paragraph{I25}
+\begin{lstlisting}
+SELECT g.tp_origem_atribuicao, COUNT(*) AS atribuicoes,
+       SUM(g.comuns) AS topicos_em_comum,
+       ROUND(1.0 * SUM(g.comuns) / COUNT(*), 3) AS media_topicos_em_comum
+FROM (
+    SELECT a.cp_id_atribuicao, a.tp_origem_atribuicao, COUNT(pt.ce_topico) AS comuns
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_submissao_topico st ON st.ce_submissao = a.ce_submissao
+    LEFT JOIN tbl_pessoa_topico pt ON pt.ce_pessoa = a.ce_pessoa AND pt.ce_topico = st.ce_topico
+    GROUP BY a.cp_id_atribuicao, a.tp_origem_atribuicao
+) g
+GROUP BY g.tp_origem_atribuicao
+ORDER BY g.tp_origem_atribuicao;
+\end{lstlisting}
+\paragraph{I29}
+\begin{lstlisting}
+SELECT p.cp_id_pessoa, p.nm_pessoa, x.vinculos, x.instituicoes
+FROM (
+    SELECT vi.ce_pessoa, COUNT(*) AS vinculos, COUNT(DISTINCT vi.ce_instituicao) AS instituicoes
+    FROM tbl_pessoa_instituicao vi
+    GROUP BY vi.ce_pessoa
+    HAVING COUNT(DISTINCT vi.ce_instituicao) >= 3
+) x
+JOIN tbl_pessoa p ON p.cp_id_pessoa = x.ce_pessoa
+ORDER BY x.vinculos DESC, p.cp_id_pessoa
+FETCH FIRST 50 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A01}
+\begin{lstlisting}
+SELECT t.nm_trilha, y.cp_id_submissao, ROUND(y.nota, 2) AS nota_media, y.posicao
+FROM (
+    SELECT s.ce_trilha, s.cp_id_submissao, x.nota,
+           RANK() OVER (PARTITION BY s.ce_trilha ORDER BY x.nota DESC) AS posicao
+    FROM (
+        SELECT a.ce_submissao,
+               AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) AS nota
+        FROM tbl_imp_revisao r
+        JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+        GROUP BY a.ce_submissao
+    ) x
+    JOIN tbl_submissao s ON s.cp_id_submissao = x.ce_submissao
+) y
+JOIN tbl_trilha t ON t.cp_id_trilha = y.ce_trilha
+WHERE y.posicao <= 3
+ORDER BY y.ce_trilha, y.posicao, y.cp_id_submissao;
+\end{lstlisting}
+\paragraph{A02}
+\begin{lstlisting}
+WITH carga AS (
+    SELECT s.ce_trilha, a.ce_pessoa, COUNT(*) AS total
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    WHERE a.status_aceite = 'aceito'
+    GROUP BY s.ce_trilha, a.ce_pessoa
+)
+SELECT t.nm_trilha, p.nm_pessoa, x.total, ROUND(x.media_trilha, 2) AS media_trilha
+FROM (
+    SELECT c.ce_trilha, c.ce_pessoa, c.total,
+           AVG(c.total) OVER (PARTITION BY c.ce_trilha) AS media_trilha
+    FROM carga c
+) x
+JOIN tbl_trilha t ON t.cp_id_trilha = x.ce_trilha
+JOIN tbl_pessoa p ON p.cp_id_pessoa = x.ce_pessoa
+WHERE x.total > x.media_trilha
+ORDER BY x.total DESC, x.ce_pessoa
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A03}
+\begin{lstlisting}
+WITH divergencia AS (
+    SELECT s.cp_id_submissao, s.ce_trilha,
+           MAX((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3)
+         - MIN((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) AS valor
+    FROM tbl_submissao s
+    JOIN tbl_atribuicao_revisao a ON a.ce_submissao = s.cp_id_submissao
+    JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+    GROUP BY s.cp_id_submissao, s.ce_trilha
+    HAVING COUNT(*) >= 2
+)
+SELECT t.nm_trilha, x.cp_id_submissao, ROUND(x.valor, 2) AS divergencia
+FROM (
+    SELECT d.cp_id_submissao, d.ce_trilha, d.valor,
+           AVG(d.valor) OVER (PARTITION BY d.ce_trilha) AS media_trilha
+    FROM divergencia d
+) x
+JOIN tbl_trilha t ON t.cp_id_trilha = x.ce_trilha
+WHERE x.valor > x.media_trilha
+ORDER BY x.valor DESC, x.cp_id_submissao
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A06}
+\begin{lstlisting}
+SELECT t.nm_trilha, p.nm_pessoa, s.cp_id_submissao, a.status_aceite,
+       COUNT(*) OVER () AS total_ocorrencias
+FROM tbl_atribuicao_revisao a
+JOIN (SELECT DISTINCT c.ce_pessoa, c.ce_submissao
+        FROM tbl_conflito_interesse c
+       WHERE NOT c.ind_impeditivo) k ON k.ce_pessoa = a.ce_pessoa AND k.ce_submissao = a.ce_submissao
+JOIN tbl_pessoa p ON p.cp_id_pessoa = a.ce_pessoa
+JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+WHERE a.status_aceite = 'aceito'
+ORDER BY t.nm_trilha, s.cp_id_submissao
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A07}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, x.atribuicoes_sem_aderencia
+FROM (
+    SELECT s.ce_trilha, COUNT(*) AS atribuicoes_sem_aderencia
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    WHERE NOT EXISTS (SELECT 1
+                        FROM tbl_submissao_topico st
+                       WHERE st.ce_submissao = a.ce_submissao
+                         AND EXISTS (SELECT 1 FROM tbl_pessoa_topico pt
+                                      WHERE pt.ce_pessoa = a.ce_pessoa AND pt.ce_topico = st.ce_topico))
+    GROUP BY s.ce_trilha
+) x
+JOIN tbl_trilha t ON t.cp_id_trilha = x.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+ORDER BY x.atribuicoes_sem_aderencia DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{A11}
+\begin{lstlisting}
+SELECT r.pais_instituicao, r.nm_instituicao, r.aceitas, r.posicao
+FROM (
+    SELECT i.pais_instituicao, i.nm_instituicao, x.aceitas,
+           RANK() OVER (PARTITION BY i.pais_instituicao ORDER BY x.aceitas DESC) AS posicao
+    FROM (
+        SELECT vi.ce_instituicao, COUNT(DISTINCT sa.cp_id_submissao) AS aceitas
+        FROM tbl_pessoa_instituicao vi
+        JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = vi.ce_pessoa
+        JOIN (SELECT cp_id_submissao, CAST(dt_registro AS DATE) AS dt
+                FROM tbl_submissao
+               WHERE status_submissao = 'aceita') sa ON sa.cp_id_submissao = ps.ce_submissao
+         AND sa.dt BETWEEN vi.dt_inicio AND COALESCE(vi.dt_fim, DATE '9999-12-31')
+        GROUP BY vi.ce_instituicao
+    ) x
+    JOIN tbl_instituicao i ON i.cp_id_instituicao = x.ce_instituicao
+) r
+WHERE r.posicao = 1
+ORDER BY r.aceitas DESC, r.pais_instituicao
+FETCH FIRST 30 ROWS ONLY;
+\end{lstlisting}
+\paragraph{A13}
+\begin{lstlisting}
+SELECT d.ce_submissao AS cp_id_submissao, d.resultado_decisao,
+       x.recomendacoes_rejeitar, x.recomendacoes_aceitar
+FROM tbl_imp_decisao d
+JOIN (
+    SELECT ce_submissao, MAX(dt_decisao) AS ultima
+    FROM tbl_imp_decisao
+    GROUP BY ce_submissao
+) ud ON ud.ce_submissao = d.ce_submissao AND ud.ultima = d.dt_decisao
+JOIN (
+    SELECT a.ce_submissao,
+           SUM(CASE WHEN r.recomendacao_final = 'rejeitar' THEN 1 ELSE 0 END) AS recomendacoes_rejeitar,
+           SUM(CASE WHEN r.recomendacao_final = 'aceitar' THEN 1 ELSE 0 END) AS recomendacoes_aceitar
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+    GROUP BY a.ce_submissao
+    HAVING SUM(CASE WHEN r.recomendacao_final = 'rejeitar' THEN 1 ELSE 0 END) >
+           SUM(CASE WHEN r.recomendacao_final = 'aceitar' THEN 1 ELSE 0 END)
+) x ON x.ce_submissao = d.ce_submissao
+WHERE d.resultado_decisao = 'aceita'
+ORDER BY d.ce_submissao;
+\end{lstlisting}
+\paragraph{A15}
+\begin{lstlisting}
+SELECT t.nm_trilha, e.ano_edicao, COUNT(*) AS submissoes,
+       ROUND(AVG(EXTRACT(DAY FROM (d.ultima_decisao - u.ultima_revisao))), 1) AS dias_medios
+FROM (
+    SELECT a.ce_submissao, MAX(r.dt_revisao) AS ultima_revisao
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_imp_revisao r ON r.ce_atribuicao = a.cp_id_atribuicao
+    GROUP BY a.ce_submissao
+) u
+JOIN (
+    SELECT ce_submissao, MAX(dt_decisao) AS ultima_decisao
+    FROM tbl_imp_decisao
+    GROUP BY ce_submissao
+) d ON d.ce_submissao = u.ce_submissao
+JOIN tbl_submissao s ON s.cp_id_submissao = u.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+GROUP BY t.cp_id_trilha, t.nm_trilha, e.ano_edicao
+ORDER BY dias_medios DESC, t.nm_trilha;
+\end{lstlisting}
+\paragraph{A16}
+\begin{lstlisting}
+SELECT ev.sg_evento, e.ano_edicao, COUNT(DISTINCT ps.ce_pessoa) AS autores_que_tambem_revisam
+FROM tbl_pessoa_submissao ps
+JOIN tbl_submissao s ON s.cp_id_submissao = ps.ce_submissao
+JOIN tbl_trilha t ON t.cp_id_trilha = s.ce_trilha
+JOIN tbl_edicao e ON e.cp_id_edicao = t.ce_edicao
+JOIN tbl_evento ev ON ev.cp_id_evento = e.ce_evento
+JOIN (
+    SELECT DISTINCT a.ce_pessoa, t2.ce_edicao
+    FROM tbl_atribuicao_revisao a
+    JOIN tbl_submissao s2 ON s2.cp_id_submissao = a.ce_submissao
+    JOIN tbl_trilha t2 ON t2.cp_id_trilha = s2.ce_trilha
+    WHERE a.status_aceite = 'aceito'
+) rv ON rv.ce_pessoa = ps.ce_pessoa AND rv.ce_edicao = t.ce_edicao
+GROUP BY ev.sg_evento, e.cp_id_edicao, e.ano_edicao
+ORDER BY ev.sg_evento, e.ano_edicao;
+\end{lstlisting}
+\paragraph{A19}
+\begin{lstlisting}
+WITH media_revisor AS (
+    SELECT s.ce_trilha, a.ce_pessoa, COUNT(*) AS revisoes,
+           AVG((r.nota_metodologia + r.nota_originalidade + r.nota_relevancia) / 3) AS nota_media
+    FROM tbl_imp_revisao r
+    JOIN tbl_atribuicao_revisao a ON a.cp_id_atribuicao = r.ce_atribuicao
+    JOIN tbl_submissao s ON s.cp_id_submissao = a.ce_submissao
+    GROUP BY s.ce_trilha, a.ce_pessoa
+    HAVING COUNT(*) >= 2
+)
+SELECT t.nm_trilha, p.nm_pessoa, x.revisoes, ROUND(x.nota_media, 2) AS nota_media, ROUND(x.media_trilha, 2) AS media_trilha
+FROM (
+    SELECT m.ce_trilha, m.ce_pessoa, m.revisoes, m.nota_media,
+           AVG(m.nota_media) OVER (PARTITION BY m.ce_trilha) AS media_trilha
+    FROM media_revisor m
+) x
+JOIN tbl_trilha t ON t.cp_id_trilha = x.ce_trilha
+JOIN tbl_pessoa p ON p.cp_id_pessoa = x.ce_pessoa
+WHERE x.nota_media < x.media_trilha - 1
+ORDER BY x.media_trilha - x.nota_media DESC, x.ce_pessoa
+FETCH FIRST 100 ROWS ONLY;
+\end{lstlisting}
+
 \section*{Anexo E -- Roteiro de reprodução}
 
+Requisitos: PostgreSQL 18 e pgAdmin.
+
+\begin{enumerate}
+\item No pgAdmin, criar um banco novo (por exemplo, \tb{sciencereview}).
+\item Abrir o \textit{Query Tool} nesse banco e executar \tb{sql/DDL\_schema.sql}.
+\item Executar, nesta ordem, os arquivos de população: \tb{populate\_instituicao},
+\tb{populate\_pessoa}, \tb{populate\_pessoa\_instituicao}, \tb{populate\_evento},
+\tb{populate\_edicao}, \tb{populate\_trilha}, \tb{populate\_topico}, \tb{populate\_submissao},
+\tb{populate\_pessoa\_submissao}, \tb{populate\_submissao\_topico}, \tb{populate\_pessoa\_topico},
+\tb{populate\_atribuicao\_revisao}, \tb{populate\_conflito\_interesse}, \tb{populate\_imp\_revisao}
+e \tb{populate\_imp\_decisao}.
+\item Executar \tb{sql/validacao\_dados.sql} e conferir que todas as contagens são zero.
+\item Executar cada consulta de \tb{sql/consultas.sql}.
+\item Para medir, repetir cada consulta 20 vezes com \tb{EXPLAIN (ANALYZE)} e anotar o
+\textit{Execution Time}, primeiro com os arquivos de \tb{baseline/} e \tb{algebra/} sem
+índices, depois após \tb{indices\_criar.sql} e \tb{ANALYZE}. Os índices saem com
+\tb{indices\_remover.sql}.
+\end{enumerate}
+
+\pendente{conferir o roteiro no pgAdmin da máquina final e acrescentar capturas de tela}
+
 \section*{Anexo F -- Materiais externos}
+
+\pendente{link público do repositório e dos anexos, testado sem login}
 
 \end{document}
