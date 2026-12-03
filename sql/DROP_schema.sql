@@ -1,0 +1,15 @@
+DROP TABLE tbl_imp_decisao;
+DROP TABLE tbl_imp_revisao;
+DROP TABLE tbl_conflito_interesse;
+DROP TABLE tbl_atribuicao_revisao;
+DROP TABLE tbl_pessoa_topico;
+DROP TABLE tbl_submissao_topico;
+DROP TABLE tbl_pessoa_submissao;
+DROP TABLE tbl_submissao;
+DROP TABLE tbl_topico;
+DROP TABLE tbl_trilha;
+DROP TABLE tbl_edicao;
+DROP TABLE tbl_evento;
+DROP TABLE tbl_pessoa_instituicao;
+DROP TABLE tbl_pessoa;
+DROP TABLE tbl_instituicao;
