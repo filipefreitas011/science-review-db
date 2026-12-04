@@ -35,8 +35,8 @@ RFs fora: RF8, RF41, RF11, RF12, RF35, RF14, RF21 a RF24, RF27, RF40, RF28 a RF3
 | 20 consultas descritas pela complexidade | P3-Q1 | Tabela de seleção (seção 2.4 do relatório) | Feito |
 | Três planos de indexação | P3-Q1 | `sql/otimizacao/plano1_criar.sql` (10 índices simples em FK), `plano2_criar.sql` (8 compostos), `plano3_criar.sql` (6 de cobertura), com `planoN_remover.sql` | Feito |
 | Reescritas por álgebra relacional (20), estudo complementar | | `sql/otimizacao/algebra/` | Feito, resultados idênticos aos originais |
-| Medição: baseline sem índices + 3 planos + álgebra, 20 execuções | P3-Q2 | `sql/otimizacao/medir_planos.sh`, `docs/resultados/*.csv` | Feito (PostgreSQL 18.7, Docker) |
-| Speedup médio e desvio padrão | P3-Q3 | `sql/otimizacao/resumir.py`, `docs/resultados/resumo.csv`, seção 2.7 do relatório | Feito |
+| Medição: baseline sem índices + 3 planos + álgebra, 20 execuções | P3-Q2 | `sql/otimizacao/medicao_criar.sql`, `medicao_executar.sql` (tudo no PostgreSQL, sem ferramenta externa), `docs/resultados/*.csv` | Feito (PostgreSQL 18.7) |
+| Speedup médio e desvio padrão | P3-Q3 | `sql/otimizacao/medicao_resumo.sql` (SQL padrão), `docs/resultados/resumo.csv`, seção 2.7 do relatório | Feito |
 | Relatório | | `relatorio/marco-2/main.tex`, `main.pdf` | Compilado no padrão SBC do Marco 1 |
 | Referências | | `relatorio/marco-2/referencias_marco2.bib` | Feito |
 
@@ -48,12 +48,12 @@ Baseline: consultas originais sem índices secundários (só os índices de `PRI
 
 | Plano | Speedup médio | Sem A13 |
 |---|---|---|
-| Plano 1: índices simples em FK | 1,56 | 0,99 |
-| Plano 2: índices compostos | 1,55 | 0,99 |
-| Plano 3: índices de cobertura | 1,59 | 1,00 |
-| Álgebra (complementar) | 3,62 | 2,47 |
+| Plano 1: índices simples em FK | 1,57 | 1,00 |
+| Plano 2: índices compostos | 1,57 | 1,00 |
+| Plano 3: índices de cobertura | 1,59 | 0,99 |
+| Álgebra (complementar) | 3,78 | 2,57 |
 
-Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As demais agregam tabelas inteiras e o otimizador mantém leitura sequencial. Maiores ganhos da álgebra: A13 (25,5), A03 (19,0), A07 (4,6). Resultados da versão anterior (baseline com índices de FK) em `docs/resultados/versao_anterior/`.
+Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As demais agregam tabelas inteiras e o otimizador mantém leitura sequencial. Maiores ganhos da álgebra: A13 (26,8), A03 (19,9), A07 (5,2). Resultados da versão anterior (baseline com índices de FK) em `docs/resultados/versao_anterior/`.
 
 ## Versionamento
 
@@ -71,7 +71,7 @@ Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As dema
 | 2 | Publicar anexos e repositório em link sem login. Preencher Anexos B e F | 2 |
 | 3 | ~~Compilar o relatório no modelo SBC~~ Feito, sem erros | 4 |
 | 4 | Testar o roteiro do Anexo E no pgAdmin e incluir capturas de tela | 3, 5 |
-| 5 | Decidir se a medição com `psql` (script `medir_planos.sh`, PostgreSQL em Docker) é aceitável ou se deve ser refeita no pgAdmin | 5 |
+| 5 | ~~Medição fora da stack~~ Feito: medição e resumo rodam no próprio PostgreSQL (`medicao_*.sql`), executáveis no pgAdmin | 5 |
 | 6 | ~~Revisar os índices por consulta~~ Feito: índices usados conferidos por `EXPLAIN`. O critério de escolha das 20 consultas segue da medição preliminar | 3 |
 | 7 | Medição refeita para o novo P3 (Ryzen 7 5700X, Linux). Refazer na máquina final, se o grupo preferir | |
 | 8 | Fazer push dos commits locais | |
@@ -86,7 +86,7 @@ Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As dema
 | 2 Links públicos | Invalida | Pendente |
 | 3 Imagens legíveis | Invalida | Figuras em página inteira; conferir impressas |
 | 4 Modelo SBC | −3 | Mesmo padrão SBC do relatório do Marco 1 |
-| 5 Só PostgreSQL e pgAdmin | −3 | Em risco (item 5 das pendências) |
+| 5 Só PostgreSQL e pgAdmin | −3 | Atendida: carga, consultas, medição e resumo rodam no PostgreSQL |
 | 6 SQL ISO/IEC 9075 | −3 | Termos proibidos conferidos por script |
 | 7 e 8 Estrutura das consultas | −0,25 cada | Conferidas por script |
 | 9 RF explícito por consulta | −0,25 cada | Feito |

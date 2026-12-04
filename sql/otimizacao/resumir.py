@@ -2,8 +2,9 @@
 
 Uso: python3 sql/otimizacao/resumir.py [pasta_dos_resultados]
 
-Lê <pasta>/p0_baseline.csv e os demais <pasta>/p*.csv gerados por
-medir_planos.sh. O speedup da execução i é S_i = t_base_i / t_plano_i;
+Ferramenta opcional, fora do banco: o cálculo oficial é medicao_resumo.sql,
+em SQL padrão. Lê <pasta>/p0_baseline.csv e os demais <pasta>/p*.csv
+exportados de tbl_imp_medicao. O speedup da execução i é S_i = t_base_i / t_plano_i;
 reporta-se a média e o desvio padrão amostral dos N valores de S_i.
 Grava <pasta>/resumo.csv e imprime uma tabela.
 """
