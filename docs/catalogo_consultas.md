@@ -2,7 +2,7 @@
 
 Arquivo: `sql/consultas.sql`. A ordem das consultas no arquivo é a ordem deste catálogo: I01 a I30 (intermediárias) e A01 a A20 (avançadas).
 
-Conferência automática: `tools/verificar_consultas.py`. As colunas **Tab.** e **Recursos** vêm dela.
+As colunas **Tab.** e **Recursos** foram conferidas contra as Regras 7 e 8.
 
 RF42-xiv (aceitos sem versão final) está fora do escopo, porque versões do manuscrito foram excluídas.
 
