@@ -1,3 +1,14 @@
+% =====================================================================
+% Relatorio do Marco 2 (MIBD) -- MATA60 -- Caso ScienceReview
+% Formatacao segundo "Instructions for Authors of SBC Book Chapters",
+% no mesmo padrao do relatorio do Marco 1:
+%   A4, coluna unica, margens 3,5 (sup.) / 2,5 (inf.) / 3,0 (laterais),
+%   Times 12pt, 6pt antes de cada paragrafo, recuo de 1,27 cm,
+%   secoes em negrito 13pt, subsecoes em negrito 12pt,
+%   legendas em Helvetica 10pt negrito, legenda de tabela acima,
+%   numeracao "capitulo.sequencia", sem numero de pagina.
+% Trechos marcados com \pendente{...} precisam ser preenchidos.
+% =====================================================================
 \documentclass[12pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
@@ -15,36 +26,72 @@
 \usepackage{url}
 \usepackage{amsmath}
 \usepackage{listings}
+\usepackage{rotating}
 \usepackage[square]{natbib}
 \usepackage[hidelinks]{hyperref}
 
+% ---------- Pagina e paragrafos ----------
 \pagestyle{empty}
 \setlength{\parindent}{1.27cm}
 \setlength{\parskip}{6pt}
+
+% ---------- Secoes (capitulo 2) ----------
+\renewcommand{\thesection}{2.\arabic{section}}
 
 \titleformat{\section}{\normalfont\fontsize{13}{15}\selectfont\bfseries}{\thesection.}{0.5em}{}
 \titlespacing*{\section}{0pt}{18pt}{6pt}
 \titleformat{\subsection}{\normalfont\fontsize{12}{14}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{12pt}{6pt}
 
+% ---------- Figuras, tabelas e legendas ----------
+\renewcommand{\thefigure}{2.\arabic{figure}}
+\renewcommand{\thetable}{2.\arabic{table}}
 \captionsetup{font={footnotesize,sf,bf},labelsep=period,justification=justified,
   singlelinecheck=true,margin=0.8cm,skip=6pt}
 \captionsetup[table]{position=top}
 
+% ---------- Codigos SQL ----------
+% "literate" converte os acentos dos arquivos .sql (UTF-8), que o listings
+% nao aceita diretamente.
+\lstset{language=SQL, basicstyle=\ttfamily\scriptsize, breaklines=true,
+  columns=fullflexible, keepspaces=true, frame=single, upquote=true,
+  keywordstyle=\bfseries, commentstyle=\itshape, showstringspaces=false,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1
+    {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1
+    {ç}{{\c c}}1 {Á}{{\'A}}1 {Ã}{{\~A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+    {Õ}{{\~O}}1 {Ú}{{\'U}}1 {Ç}{{\c C}}1 {º}{{\textordmasculine}}1}
+\renewcommand{\lstlistingname}{Código}
+% o contador lstlisting so existe a partir do \begin{document}
+\AtBeginDocument{\renewcommand{\thelstlisting}{2.\arabic{lstlisting}}}
+\captionsetup[lstlisting]{position=top}
+
+% ---------- Citacoes no estilo [Autor Ano] ----------
 \setcitestyle{square,aysep={},yysep={,}}
 
-\lstset{language=SQL,basicstyle=\ttfamily\scriptsize,breaklines=true,
-  columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false,
-  upquote=true}
-
+% ---------- Utilitarios ----------
 \newcommand{\pendente}[1]{\textbf{[PENDENTE: #1]}}
-\newcommand{\tb}[1]{\texttt{#1}}
+% \tb: nome de tabela/coluna; permite quebrar a linha depois de cada "_"
+\newcommand{\tbus}{\textunderscore\allowbreak}
+\newcommand{\tb}[1]{{\ttfamily\let\_\tbus #1}}
+\setlength{\emergencystretch}{2em}
 \newcommand{\rel}[1]{\textsf{#1}}
+% Mostra a figura se o arquivo existir; senao, um aviso de pendencia
+% (permite compilar antes de exportar as imagens do brModelo).
+\newcommand{\figura}[1]{\IfFileExists{#1}{\includegraphics[width=\textwidth]{#1}}%
+  {\fbox{\parbox{0.9\textwidth}{\centering\vspace{2cm}\pendente{exportar \texttt{\detokenize{#1}} do brModelo}\vspace{2cm}}}}}
+% Figura em pagina inteira, girada (diagramas grandes do brModelo)
+\newcommand{\figuradeitada}[1]{\IfFileExists{#1}{\includegraphics[width=\textheight,height=0.9\textwidth,keepaspectratio]{#1}}%
+  {\fbox{\parbox{0.9\textheight}{\centering\vspace{2cm}\pendente{exportar \texttt{\detokenize{#1}} do brModelo}\vspace{2cm}}}}}
 
 \begin{document}
 \thispagestyle{empty}
 
+% =====================================================================
+% Primeira pagina
+% =====================================================================
 \begin{flushleft}
+{\fontsize{20}{24}\selectfont\bfseries Capítulo}\\[4pt]
+{\fontsize{48}{52}\selectfont\bfseries 2}\\[1.4cm]
 {\fontsize{20}{24}\selectfont\bfseries ScienceReview: readequação, normalização e otimização de consultas no banco de dados de gestão de submissões e avaliação científica}\\[1cm]
 {\large Filipe dos Santos Freitas, Larissa Vitória Maturino Assis, Leticia Silva Oliveira, Lucas dos Santos Lima e Lucy Cassia Cerqueira Silva}\\[4pt]
 {\normalsize Instituto de Computação -- Universidade Federal da Bahia (UFBA)\\
@@ -60,10 +107,11 @@ This chapter presents the second iteration of the ScienceReview database. Based 
 the feedback from the first delivery, the conceptual and logical models were revised
 and normalized, and a new database was deployed and populated in PostgreSQL. Fifty
 SQL queries (30 intermediate and 20 advanced), each linked to at least one
-requirement, were written for the new database. Twenty of them were submitted to two
-optimization strategies, relational algebra rewriting and indexing, and compared
-against the unmodified queries using mean speedup and standard deviation over
-repeated executions.\par}
+requirement, were written for the new database. Twenty of them were submitted to three
+indexing-based optimization plans (single-column foreign key indexes, composite indexes
+and covering indexes) and, as a complementary study, to relational algebra rewriting.
+Each plan was compared against the queries without secondary indexes using mean speedup
+and standard deviation over 20 executions.\par}
 
 \begin{center}\textbf{\textit{Resumo}}\end{center}
 \vspace{-6pt}
@@ -72,10 +120,11 @@ Este capítulo apresenta a segunda iteração do banco de dados do ScienceReview
 partir do retorno da primeira entrega, os modelos conceitual e lógico foram
 revisados e normalizados, e um novo banco foi implantado e populado em PostgreSQL.
 Foram escritas 50 consultas SQL (30 intermediárias e 20 avançadas), cada uma
-associada a pelo menos um requisito. Vinte delas foram submetidas a duas estratégias
-de otimização, reescrita por álgebra relacional e indexação, e comparadas às
-consultas sem alteração por meio do \textit{speedup} médio e do desvio padrão em
-execuções repetidas.\par}
+associada a pelo menos um requisito. Vinte delas foram submetidas a três planos de
+otimização por indexação (índices simples nas chaves estrangeiras, índices compostos e
+índices de cobertura) e, como estudo complementar, à reescrita por álgebra relacional.
+Cada plano foi comparado às consultas sem índices secundários por meio do
+\textit{speedup} médio e do desvio padrão em 20 execuções.\par}
 
 \section{Melhorias e normalização}\label{sec:melhorias}
 
@@ -104,7 +153,7 @@ foi mantido enxuto: só entrou tabela nova quando um ponto do retorno a exigia.
 \bottomrule
 \endfoot
 1 & Uso de \tb{BIGSERIAL}, \tb{TEXT} e \tb{DROP IF EXISTS}, fora do SQL padrão (desconto de 3 pontos). & Colunas \tb{GENERATED BY DEFAULT AS IDENTITY}, \tb{VARCHAR(n)} no lugar de \tb{TEXT} e script \tb{DROP\_schema.sql} com \tb{DROP TABLE} simples. Sem \tb{IF EXISTS}. & RF44\\
-2 & RF7 sem garantia no banco: pelo menos um autor, um responsável e tópicos mínimos. & Chave composta e \tb{UNIQUE (ce\_submissao, ordem\_autoria)} na autoria, chaves estrangeiras compostas ligando tópico e submissão à mesma trilha. O mínimo de autores, o responsável único e o mínimo de tópicos não são expressáveis em SQL padrão sem gatilho. Ficam garantidos na carga e auditados por \tb{validacao\_dados.sql}. & RF7, RF9, RF44\\
+2 & RF7 sem garantia no banco: pelo menos um autor, um responsável e tópicos mínimos. & Chave composta e \tb{UNIQUE (ce\_submissao, ordem\_autoria)} na autoria, chaves estrangeiras compostas ligando tópico e submissão à mesma trilha. \tb{tbl\_submissao} passa a referenciar o autor responsável (\tb{tbl\_pessoa\_submissao}) e o tópico principal (\tb{tbl\_submissao\_topico}) por chaves estrangeiras \tb{DEFERRABLE INITIALLY DEFERRED}, verificadas no \tb{COMMIT}: toda submissão tem ao menos um autor, exatamente um responsável e ao menos um tópico, sem gatilho. & RF7, RF9, RF44\\
 3 & \tb{tbl\_evento} autorreferente aceita pai igual a si mesmo e ciclos A$\leftrightarrow$B. & Evento, edição e trilha viram três tabelas encadeadas por chave estrangeira. Não há mais auto-relacionamento, portanto não há ciclo. & RF1, RF2\\
 4 & Autor pode ser revisor da própria submissão com \tb{ind\_conflito} falso. & O indicador sai da atribuição. A nova \tb{tbl\_conflito\_interesse} guarda origem, motivo, justificativa e vigência. A população não atribui revisão a autor, e as consultas A17 e A20 auditam o caso. & RF18, RF19, RF20\\
 5 & Receio de explosão de tabelas. & Apenas 4 tabelas novas, cada uma ligada a um ponto do retorno (Tabela~\ref{tab:readequacao}). Requisitos sem efeito sobre as consultas ficaram fora, com justificativa abaixo. & RF44\\
@@ -186,8 +235,8 @@ em FNBC, exceto pelos dois casos explicados a seguir.
 \tb{tbl\_edicao} & id $\rightarrow$ evento, número, ano, datas; (evento, ano) $\rightarrow$ id & FNBC\\
 \tb{tbl\_trilha} & id $\rightarrow$ edição, coordenador, nome, anonimato, revisores desejados, prazos; (edição, nome) $\rightarrow$ id & FNBC\\
 \tb{tbl\_topico} & id $\rightarrow$ trilha, nome, descrição; (trilha, nome) $\rightarrow$ id & FNBC\\
-\tb{tbl\_submissao} & id $\rightarrow$ trilha, título, resumo, idioma, registro, estado & FNBC\\
-\tb{tbl\_pessoa\_submissao} & (pessoa, submissão) $\rightarrow$ ordem, responsável; (submissão, ordem) $\rightarrow$ pessoa & FNBC\\
+\tb{tbl\_submissao} & id $\rightarrow$ trilha, autor responsável, tópico principal, título, resumo, idioma, registro, estado & FNBC\\
+\tb{tbl\_pessoa\_submissao} & (pessoa, submissão) $\rightarrow$ ordem; (submissão, ordem) $\rightarrow$ pessoa & FNBC\\
 \tb{tbl\_submissao\_topico} & (submissão, tópico) $\rightarrow$ trilha; tópico $\rightarrow$ trilha; submissão $\rightarrow$ trilha & 1FN\\
 \tb{tbl\_pessoa\_topico} & (pessoa, tópico) $\rightarrow$ nível de expertise & FNBC\\
 \tb{tbl\_atribuicao\_revisao} & id $\rightarrow$ pessoa, submissão, data, origem, estado, resposta; (pessoa, submissão) $\rightarrow$ id & FNBC\\
@@ -208,29 +257,191 @@ o que fere a 2FN. A redundância é intencional. Com ela, duas chaves estrangeir
 (\tb{(ce\_submissao, ce\_trilha)} e \tb{(ce\_topico, ce\_trilha)}) impedem que uma submissão
 cite tópico de outra trilha sem usar gatilho, que não é SQL padrão.
 
-\paragraph{Limites do SQL padrão.} Três regras do caso não cabem em restrições declarativas
-do padrão: ao menos um autor por submissão, exatamente um autor responsável e autor diferente
-do revisor da mesma submissão. Elas são respeitadas na população e conferidas por
+\paragraph{Participações mínimas da submissão.} Para atender ao retorno sobre o RF7, o indicador
+\tb{ind\_responsavel} saiu de \tb{tbl\_pessoa\_submissao}, e \tb{tbl\_submissao} ganhou as colunas
+\tb{ce\_autor\_responsavel} e \tb{ce\_topico\_principal}, ambas \tb{NOT NULL}. A primeira, junto
+com \tb{cp\_id\_submissao}, referencia a chave de \tb{tbl\_pessoa\_submissao}; a segunda
+referencia a chave de \tb{tbl\_submissao\_topico}. Como essas chaves estrangeiras fecham um ciclo
+com as tabelas filhas, elas são declaradas \tb{DEFERRABLE INITIALLY DEFERRED}, recurso do padrão
+ISO/IEC 9075, e verificadas no fim da transação. O efeito é que toda submissão tem ao menos um
+autor, exatamente um responsável, que é obrigatoriamente um dos autores, e ao menos um tópico,
+que é obrigatoriamente da trilha da submissão. Remover o autor responsável ou o último tópico
+também é rejeitado. A dependência id $\rightarrow$ responsável fica em \tb{tbl\_submissao},
+sem violar a FNBC.
+
+\paragraph{Limite do SQL padrão.} Uma regra do caso continua fora das restrições declarativas:
+o autor não pode revisar a própria submissão. Ela envolve duas tabelas sem chave em comum e
+exigiria \tb{CREATE ASSERTION}, prevista no padrão mas não implementada pelo PostgreSQL, ou um
+gatilho, que não é SQL padrão. A regra é respeitada na população e conferida por
 \tb{sql/validacao\_dados.sql} e pelas consultas A17 e A20.
 
 \section{Novo banco de dados}\label{sec:novobd}
 
-\subsection{Modelo conceitual}
+\subsection{Modelo conceitual}\label{sec:modelo_conceitual}
+A Figura~\ref{fig:modelo_conceitual} apresenta o novo modelo conceitual do banco de dados
+do ScienceReview, construído no brModelo \citep{brmodelo} com a notação de
+\citet{chen1976}, conforme apresentada por \citet{heuser2009}. Ele mantém as convenções
+do primeiro relatório: as entidades levam o nome da tabela que as implementa, os
+atributos levam o nome da coluna e os relacionamentos seguem o padrão
+\rel{Verbo\_Complemento}. O modelo tem 11 entidades e 18 relacionamentos, dos quais quatro
+são N:N e dão origem às tabelas associativas do modelo lógico. As
+Tabelas~\ref{tab:entidades} e~\ref{tab:relacionamentos} descrevem entidades e
+relacionamentos.
 
-O modelo conceitual usa a notação de Chen \citep{chen1976}, desenhada no brModelo. Tem 11
-entidades: Instituição, Pessoa, Evento, Edição, Trilha, Tópico, Submissão, Atribuição de
-Revisão, Conflito de Interesse, Revisão e Decisão. Autoria, Abordagem, Expertise e Vínculo
-são relacionamentos N:M com atributos próprios e viram as outras 4 das 15 tabelas.
+Destacam-se as seguintes características do modelo, a maioria decorrente do retorno da
+primeira entrega (Tabela~\ref{tab:feedback}):
+\begin{itemize}
+    \item \textbf{Hierarquia sem autorrelacionamento:} O antigo autorrelacionamento
+    \rel{Possui\_Trilha} de \tb{tbl\_evento} foi substituído pela cadeia
+    \tb{tbl\_evento} \(\rightarrow\) \tb{tbl\_edicao} \(\rightarrow\) \tb{tbl\_trilha},
+    ligada por \rel{Possui\_Edicao} e \rel{Possui\_Trilha}. Com isso, um evento não pode
+    ser pai de si mesmo nem formar ciclos.
+    \item \textbf{Tópicos por trilha:} Cada tópico pertence a uma trilha
+    (\rel{Possui\_Topico}), e uma submissão só pode abordar tópicos da trilha em que foi
+    submetida. Essa regra não é expressável no diagrama de Chen e é garantida no modelo
+    lógico por chaves estrangeiras compostas (Seção~\ref{sec:modelo_logico}).
+    \item \textbf{Atributos em relacionamentos:} Atributos que pertencem à associação
+    ficam no relacionamento: \tb{ordem\_autoria} em
+    \rel{É\_Autor}, \tb{nivel\_expertise} em \rel{Tem\_Expertise} e \tb{dt\_inicio} e
+    \tb{dt\_fim} em \rel{Pertence}, que registra o histórico de vínculos de uma pessoa
+    com instituições.
+    \item \textbf{Participações mínimas:} \rel{É\_Responsavel} e \rel{Tem\_Topico\_Principal}
+    ligam a submissão ao seu autor responsável e ao seu tópico principal, com cardinalidade
+    (1,1) do lado da pessoa e do tópico. No modelo lógico, essas ligações apontam para as
+    tabelas de \rel{É\_Autor} e de \rel{Aborda}, o que torna efetivas as cardinalidades
+    mínimas (1,n) de pessoa em \rel{É\_Autor} e de tópico em \rel{Aborda}.
+    \item \textbf{Revisão e conflito como entidades:} A atribuição de revisão
+    (\tb{tbl\_atribuicao\_revisao}) é uma entidade ligada a pessoa e submissão. O parecer
+    fica em \tb{tbl\_imp\_revisao}, ligado à atribuição por \rel{Gera\_Parecer} com
+    cardinalidade (0,1): cada convite gera no máximo um parecer. O conflito de interesse
+    deixa de ser um indicador na atribuição e vira a entidade
+    \tb{tbl\_conflito\_interesse}, com origem, motivo, justificativa e vigência.
+    \item \textbf{Papéis distintos de pessoa:} \tb{tbl\_pessoa} participa como autora
+    (\rel{É\_Autor}), responsável pela submissão (\rel{É\_Responsavel}), coordenadora de trilha (\rel{Coordena}), revisora
+    (\rel{É\_Revisor}), declarante de conflito (\rel{Declara\_Conflito}) e responsável
+    por decisão (\rel{Emite}).
+\end{itemize}
 
-\pendente{inserir figura do diagrama conceitual (brModelo, notação de Chen), com letras legíveis}
+\begin{sidewaysfigure}
+    \centering
+    \figuradeitada{figuras/modelo_conceitual.png}
+    \caption{Modelo conceitual na notação de Peter Chen (ScienceReview, Marco 2).}
+    \label{fig:modelo_conceitual}
+\end{sidewaysfigure}
 
-\subsection{Modelo lógico}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}
+                  >{\raggedright\arraybackslash}p{3.4cm}
+                  >{\raggedright\arraybackslash}p{7.1cm}}
+\caption{Entidades do modelo conceitual.}\label{tab:entidades}\\
+\toprule
+\textbf{Entidade} & \textbf{Representa} & \textbf{Atributos (chave em negrito)}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Entidade} & \textbf{Representa} & \textbf{Atributos (chave em negrito)}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tb{tbl\_instituicao} & Universidades, centros e empresas & \tb{\textbf{cp\_id\_instituicao}, nm\_instituicao, sg\_instituicao, pais\_instituicao, cidade\_instituicao, uf\_instituicao}\\
+\tb{tbl\_pessoa} & Pesquisadores e usuários & \tb{\textbf{cp\_id\_pessoa}, nm\_pessoa, email\_principal, cd\_orcid, pais\_pessoa}\\
+\tb{tbl\_evento} & Evento científico (série) & \tb{\textbf{cp\_id\_evento}, sg\_evento, nm\_evento, ds\_evento}\\
+\tb{tbl\_edicao} & Edição anual de um evento & \tb{\textbf{cp\_id\_edicao}, nr\_edicao, ano\_edicao, dt\_inicio, dt\_fim}\\
+\tb{tbl\_trilha} & Trilha de uma edição & \tb{\textbf{cp\_id\_trilha}, nm\_trilha, ds\_trilha, tp\_anonimato, nr\_revisores\_desejado, dt\_inicio\_submissao, dt\_fim\_submissao}\\
+\tb{tbl\_topico} & Tópico científico de uma trilha & \tb{\textbf{cp\_id\_topico}, nm\_topico, ds\_topico}\\
+\tb{tbl\_submissao} & Trabalho submetido & \tb{\textbf{cp\_id\_submissao}, titulo\_submissao, resumo\_submissao, idioma\_submissao, dt\_registro, status\_submissao}\\
+\tb{tbl\_atribuicao\_revisao} & Convite de revisão & \tb{\textbf{cp\_id\_atribuicao}, dt\_atribuicao, tp\_origem\_atribuicao, status\_aceite, dt\_resposta}\\
+\tb{tbl\_conflito\_interesse} & Conflito entre pessoa e submissão & \tb{\textbf{cp\_id\_conflito}, tp\_origem\_conflito, tp\_motivo\_conflito, ds\_justificativa, ind\_impeditivo, dt\_inicio, dt\_fim}\\
+\tb{tbl\_imp\_revisao} & Parecer de um revisor & \tb{\textbf{cp\_id\_revisao}, nota\_metodologia, nota\_originalidade, nota\_relevancia, parecer\_texto, dt\_revisao, recomendacao\_final}\\
+\tb{tbl\_imp\_decisao} & Decisão sobre a submissão & \tb{\textbf{cp\_id\_decisao}, resultado\_decisao, ds\_justificativa, dt\_decisao}\\
+\end{longtable}
+}
 
-A Tabela~\ref{tab:logico} resume o esquema relacional. Os nomes seguem o prefixo \tb{cp\_}
-para chave primária e \tb{ce\_} para chave estrangeira. As tabelas \tb{tbl\_imp\_revisao} e
-\tb{tbl\_imp\_decisao} atendem à exigência de duas tabelas com prefixo de implementação.
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.9cm}
+                  >{\raggedright\arraybackslash}p{5.0cm}
+                  >{\raggedright\arraybackslash}p{1.3cm}
+                  >{\raggedright\arraybackslash}p{4.6cm}}
+\caption{Relacionamentos do modelo conceitual. A cardinalidade junto a cada entidade indica quantas ocorrências dela se associam a uma ocorrência da outra \citep{heuser2009}.}\label{tab:relacionamentos}\\
+\toprule
+\textbf{Relacionamento} & \textbf{Entidades (cardinalidades)} & \textbf{Tipo} & \textbf{Atributos}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Relacionamento} & \textbf{Entidades (cardinalidades)} & \textbf{Tipo} & \textbf{Atributos}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\rel{Possui\_Edicao} & evento (1,1) -- edição (0,n) & 1:N & --\\
+\rel{Possui\_Trilha} & edição (1,1) -- trilha (0,n) & 1:N & --\\
+\rel{Possui\_Topico} & trilha (1,1) -- tópico (0,n) & 1:N & --\\
+\rel{Coordena} & pessoa (1,1) -- trilha (0,n) & 1:N & --\\
+\rel{Recebe} & trilha (1,1) -- submissão (0,n) & 1:N & --\\
+\rel{Pertence} & pessoa (0,n) -- instituição (0,n) & N:N & \tb{dt\_inicio}, \tb{dt\_fim}\\
+\rel{É\_Autor} & pessoa (1,n) -- submissão (0,n) & N:N & \tb{ordem\_autoria}\\
+\rel{É\_Responsavel} & pessoa (1,1) -- submissão (0,n) & 1:N & --\\
+\rel{Aborda} & submissão (0,n) -- tópico (1,n) & N:N & --\\
+\rel{Tem\_Topico\_}\allowbreak\rel{Principal} & tópico (1,1) -- submissão (0,n) & 1:N & --\\
+\rel{Tem\_Expertise} & pessoa (0,n) -- tópico (0,n) & N:N & \tb{nivel\_expertise}\\
+\rel{É\_Revisor} & pessoa (1,1) -- atribuição (0,n) & 1:N & --\\
+\rel{Tem\_Atribuicao} & submissão (1,1) -- atribuição (0,n) & 1:N & --\\
+\rel{Gera\_Parecer} & atribuição (1,1) -- revisão (0,1) & 1:1 & --\\
+\rel{Declara\_Conflito} & pessoa (1,1) -- conflito (0,n) & 1:N & --\\
+\rel{Tem\_Conflito} & submissão (1,1) -- conflito (0,n) & 1:N & --\\
+\rel{Emite} & pessoa (1,1) -- decisão (0,n) & 1:N & --\\
+\rel{Recebe\_Veredito} & submissão (1,1) -- decisão (0,n) & 1:N & --\\
+\end{longtable}
+}
 
-\pendente{inserir figura do modelo lógico (brModelo), com letras legíveis}
+\subsection{Modelo lógico}\label{sec:modelo_logico}
+O modelo lógico (Figura~\ref{fig:modelo_logico}) traduz o modelo conceitual para o
+modelo relacional, com 15 relações: as 11 entidades e quatro tabelas associativas, uma
+para cada relacionamento N:N (\tb{tbl\_pessoa\_instituicao} para \rel{Pertence},
+\tb{tbl\_pessoa\_submissao} para \rel{É\_Autor}, \tb{tbl\_submissao\_topico} para
+\rel{Aborda} e \tb{tbl\_pessoa\_topico} para \rel{Tem\_Expertise}). Relacionamentos 1:N e
+1:1 viram chaves estrangeiras no lado N ou no lado opcional. A Tabela~\ref{tab:logico}
+resume chaves e restrições de cada relação; os tipos efetivos estão no Anexo~A.
+
+Três decisões de tradução merecem destaque. Em \tb{tbl\_pessoa\_instituicao}, a chave é
+artificial (\tb{cp\_id\_vinculo}), pois a mesma pessoa pode ter vínculos sucessivos com a
+mesma instituição; a unicidade natural fica em \tb{UNIQUE (ce\_pessoa, ce\_instituicao,
+dt\_inicio)}. Em \tb{tbl\_submissao\_topico}, a coluna \tb{ce\_trilha} participa de duas
+chaves estrangeiras compostas, uma para \tb{(cp\_id\_submissao, ce\_trilha)} e outra para
+\tb{(cp\_id\_topico, ce\_trilha)}, o que obriga submissão e tópico a pertencerem à mesma
+trilha. Em \tb{tbl\_imp\_revisao}, \tb{ce\_atribuicao} é \tb{UNIQUE}, o que implementa a
+cardinalidade (0,1) de \rel{Gera\_Parecer}. Por fim, \rel{É\_Responsavel} e
+\rel{Tem\_Topico\_Principal} viram as chaves estrangeiras compostas e deferíveis de
+\tb{tbl\_submissao} descritas na Seção~\ref{sec:normalizacao}, que apontam para
+\tb{tbl\_pessoa\_submissao} e \tb{tbl\_submissao\_topico}, e não para \tb{tbl\_pessoa} e
+\tb{tbl\_topico}: assim o responsável precisa ser autor e o tópico principal precisa estar entre
+os tópicos da submissão.
+
+A figura foi desenhada no brModelo a partir do esquema implantado. Como no primeiro
+relatório, o editor lógico da ferramenta oferece apenas tipos genéricos (\texttt{INT},
+\texttt{VARCHAR} sem tamanho, \texttt{FLOAT}, \texttt{DATE}, \texttt{DATETIME} e
+\texttt{BOOLEAN}); por isso, \texttt{BIGINT} e \texttt{SMALLINT} aparecem como
+\texttt{INT}, \texttt{NUMERIC(4,2)} como \texttt{FLOAT} e \texttt{TIMESTAMP} como
+\texttt{DATETIME}. Nas ligações, a cardinalidade junto à tabela referenciada é (1,1), e
+junto à tabela que contém a chave estrangeira é (0,n), ou (0,1) quando a chave
+estrangeira é única, como em \tb{tbl\_imp\_revisao}.
+
+Os nomes seguem o padrão de prefixos do primeiro relatório: \tb{tbl\_} para tabelas,
+\tb{tbl\_imp\_} para as tabelas de implementação exigidas pelo enunciado, \tb{cp\_} para
+chave primária, \tb{ce\_} para chave estrangeira, \tb{nm\_} para nome, \tb{dt\_} para
+data, \tb{ds\_} para descrição, \tb{sg\_} para sigla, \tb{cd\_} para código, \tb{tp\_}
+para tipo, \tb{nr\_} para número e \tb{ind\_} para indicador. Atributos de relacionamento
+mantêm o nome do modelo conceitual (ex.: \tb{ordem\_autoria}, \tb{nivel\_expertise}).
+
+\begin{sidewaysfigure}
+    \centering
+    \figuradeitada{figuras/modelo_logico.png}
+    \caption{Modelo lógico do banco de dados do ScienceReview (Marco 2).}
+    \label{fig:modelo_logico}
+\end{sidewaysfigure}
 
 {\small
 \setlength{\tabcolsep}{4pt}
@@ -255,7 +466,7 @@ para chave primária e \tb{ce\_} para chave estrangeira. As tabelas \tb{tbl\_imp
 \tb{tbl\_edicao} & \tb{cp\_id\_edicao} & evento; \tb{UNIQUE (evento, ano)}\\
 \tb{tbl\_trilha} & \tb{cp\_id\_trilha} & edição, coordenador (pessoa); \tb{UNIQUE (edição, nome)}\\
 \tb{tbl\_topico} & \tb{cp\_id\_topico} & trilha; \tb{UNIQUE (id, trilha)}\\
-\tb{tbl\_submissao} & \tb{cp\_id\_submissao} & trilha; \tb{UNIQUE (id, trilha)}\\
+\tb{tbl\_submissao} & \tb{cp\_id\_submissao} & trilha; (responsável, id) $\rightarrow$ autoria e (id, tópico principal) $\rightarrow$ tópicos da submissão, deferíveis; \tb{UNIQUE (id, trilha)}\\
 \tb{tbl\_pessoa\_submissao} & (pessoa, submissão) & pessoa, submissão; \tb{UNIQUE (submissão, ordem)}\\
 \tb{tbl\_submissao\_topico} & (submissão, tópico) & (submissão, trilha) e (tópico, trilha) compostas\\
 \tb{tbl\_pessoa\_topico} & (pessoa, tópico) & pessoa, tópico; expertise de 1 a 5\\
@@ -270,16 +481,20 @@ para chave primária e \tb{ce\_} para chave estrangeira. As tabelas \tb{tbl\_imp
 
 A tradução do modelo conceitual seguiu três regras: relacionamento 1:N vira chave estrangeira
 no lado N; relacionamento N:M vira tabela associativa com os atributos do relacionamento; e
-restrições de domínio viram \tb{CHECK}. O script usa só recursos do padrão ISO/IEC 9075:
+restrições de domínio viram \tb{CHECK}. As duas chaves estrangeiras deferíveis de \tb{tbl\_submissao} são criadas por \tb{ALTER TABLE} depois das tabelas, porque fecham um ciclo de referências. O script usa só recursos do padrão ISO/IEC 9075:
 identidade por \tb{GENERATED BY DEFAULT AS IDENTITY}, \tb{VARCHAR(n)}, \tb{CHAR(2)},
 \tb{NUMERIC}, \tb{BOOLEAN} e \tb{CHECK ... IN}. Não há gatilhos, extensões nem tipos do
-PostgreSQL. O script completo está no Anexo~A. O esquema foi criado e testado no
+PostgreSQL. O DDL não cria índices secundários, que ficam nos planos de otimização
+(Seção~\ref{sec:otim-indice}). O script completo está no Anexo~A. O esquema foi criado e testado no
 PostgreSQL 18 \citep{postgresql18}.
 
 \subsection{População}
 
 Parte dos dados do Marco 1 foi reaproveitada e o restante foi gerado com semente fixa
-(20261203). Os arquivos de população usam \tb{INSERT} de várias linhas. Cinco tabelas passam de 5.000 linhas, acima
+(20261203). Os arquivos de população usam \tb{INSERT} de várias linhas. Submissões, autoria e
+tópicos das submissões ficam num único arquivo, \tb{populate\_submissao.sql}, dentro de uma
+transação (\tb{START TRANSACTION} \ldots{} \tb{COMMIT}), porque as chaves estrangeiras deferíveis
+só aceitam a submissão se a autoria e os tópicos estiverem presentes no fim da transação. Cinco tabelas passam de 5.000 linhas, acima
 do mínimo exigido de três. A carga segue a ordem da Tabela~\ref{tab:populacao}.
 
 {\small
@@ -317,8 +532,9 @@ do mínimo exigido de três. A carga segue a ordem da Tabela~\ref{tab:populacao}
 }
 
 Depois da carga, \tb{sql/validacao\_dados.sql} confere a integridade que o esquema não
-garante: nenhum autor revisa a própria submissão, toda submissão tem autor, tópico e exatamente
-um responsável, e nenhum conflito impeditivo tem atribuição ativa. Todas as verificações
+garante, como a de que nenhum autor revisa a própria submissão e a de que nenhum conflito
+impeditivo tem atribuição ativa, e repete por segurança as verificações de autor, responsável e
+tópico, que agora o esquema assegura. Todas as verificações
 retornaram zero violações.
 
 \section{Consultas}\label{sec:consultas}
@@ -407,14 +623,15 @@ A20 & Atribuições com mesma instituição do autor e sem conflito registrado (
 \end{longtable}
 }
 
-\section{Plano de otimização 1: álgebra relacional}\label{sec:otim-algebra}
-
-\subsection{Seleção das consultas}
+\section{Seleção das consultas para otimização}\label{sec:selecao}
 
 Medimos as 50 consultas e escolhemos 10 de cada categoria por dois critérios: tempo médio
-no baseline de pelo menos 3,5 ms numa medição preliminar, e relevância para requisitos
-nucleares do caso (conflito, atribuição e decisão). A17 e A20 ficaram de fora porque retornam
-zero linhas. Os custos da Tabela~\ref{tab:selecao} são as médias de 20 execuções do baseline.
+de pelo menos 3,5 ms numa medição preliminar, e relevância para requisitos nucleares do caso
+(conflito, atribuição e decisão). A17 e A20 ficaram de fora porque retornam zero linhas. A
+Tabela~\ref{tab:selecao} descreve a complexidade de cada consulta pelo número de tabelas e
+pelos recursos SQL que ela usa. O custo original é a média de 20 execuções no baseline, sem
+índices secundários (Seção~\ref{sec:desempenho}); como o ambiente da medição final é mais
+rápido que o da medição preliminar, alguns custos ficaram abaixo de 3,5 ms.
 
 {\small
 \setlength{\tabcolsep}{4pt}
@@ -424,42 +641,130 @@ zero linhas. Os custos da Tabela~\ref{tab:selecao} são as médias de 20 execuç
                   >{\raggedleft\arraybackslash}p{2.4cm}}
 \caption{Consultas escolhidas, complexidade e custo original.}\label{tab:selecao}\\
 \toprule
-\textbf{ID} & \textbf{Critério de escolha} & \textbf{Complexidade} & \textbf{Custo original (ms)}\\
+\textbf{ID} & \textbf{Critério de escolha (medição preliminar)} & \textbf{Complexidade} & \textbf{Custo original (ms)}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{ID} & \textbf{Critério de escolha} & \textbf{Complexidade} & \textbf{Custo original (ms)}\\
+\textbf{ID} & \textbf{Critério de escolha (medição preliminar)} & \textbf{Complexidade} & \textbf{Custo original (ms)}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
 \multicolumn{4}{l}{\textit{Intermediárias}}\\
 \midrule
-I05 & Tempo médio de 5,0 ms, acima de 3,5 ms. RF17. & 5 tab.; JOIN, GROUP BY, COUNT & 4,969 \\
-I11 & Tempo médio de 5,2 ms, acima de 3,5 ms. RF26. & 5 tab.; JOIN, GROUP BY, COUNT & 5,233 \\
-I12 & Tempo médio de 7,3 ms, acima de 3,5 ms. RF25. & 3 tab.; JOIN, GROUP BY, COUNT & 7,305 \\
-I17 & Tempo médio de 7,3 ms, acima de 3,5 ms. RF5. & 4 tab.; JOIN, GROUP BY, COUNT & 7,309 \\
-I18 & Tempo médio de 8,5 ms, acima de 3,5 ms. RF5. & 3 tab.; JOIN, GROUP BY, COUNT & 8,530 \\
-I22 & Tempo médio de 4,4 ms, acima de 3,5 ms. RF15. & 3 tab.; JOIN, GROUP BY, COUNT & 4,351 \\
-I23 & Tempo médio de 3,8 ms, acima de 3,5 ms. RF16. & 4 tab.; JOIN, GROUP BY, COUNT & 3,800 \\
-I24 & Tempo médio de 12,4 ms, acima de 3,5 ms. RF10. & 4 tab.; JOIN, GROUP BY, COUNT & 12,372 \\
-I25 & Tempo médio de 11,9 ms, acima de 3,5 ms. RF10. & 3 tab.; JOIN, GROUP BY, COUNT & 11,898 \\
-I29 & Tempo médio de 4,0 ms, acima de 3,5 ms. RF5. & 3 tab.; JOIN, GROUP BY, COUNT & 3,955 \\
+I05 & Tempo médio de 5,0 ms, acima de 3,5 ms. RF17. & 5 tab.; JOIN, GROUP BY, COUNT & 3,481 \\
+I11 & Tempo médio de 5,2 ms, acima de 3,5 ms. RF26. & 5 tab.; JOIN, GROUP BY, COUNT & 3,119 \\
+I12 & Tempo médio de 7,3 ms, acima de 3,5 ms. RF25. & 3 tab.; JOIN, GROUP BY, COUNT & 4,936 \\
+I17 & Tempo médio de 7,3 ms, acima de 3,5 ms. RF5. & 4 tab.; JOIN, GROUP BY, COUNT & 5,591 \\
+I18 & Tempo médio de 8,5 ms, acima de 3,5 ms. RF5. & 3 tab.; JOIN, GROUP BY, COUNT & 5,031 \\
+I22 & Tempo médio de 4,4 ms, acima de 3,5 ms. RF15. & 3 tab.; JOIN, GROUP BY, COUNT & 3,671 \\
+I23 & Tempo médio de 3,8 ms, acima de 3,5 ms. RF16. & 4 tab.; JOIN, GROUP BY, COUNT & 2,512 \\
+I24 & Tempo médio de 12,4 ms, acima de 3,5 ms. RF10. & 4 tab.; JOIN, GROUP BY, COUNT & 9,837 \\
+I25 & Tempo médio de 11,9 ms, acima de 3,5 ms. RF10. & 3 tab.; JOIN, GROUP BY, COUNT & 10,360 \\
+I29 & Tempo médio de 4,0 ms, acima de 3,5 ms. RF5. & 3 tab.; JOIN, GROUP BY, COUNT & 3,244 \\
 \midrule
 \multicolumn{4}{l}{\textit{Avançadas}}\\
 \midrule
-A01 & Tempo médio de 7,0 ms, acima de 3,5 ms. RF25. & 4 tab.; JOIN, GROUP BY, WINDOW, SUBCONSULTA & 7,040 \\
-A02 & Tempo médio de 5,5 ms, acima de 3,5 ms. RF17. & 4 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 5,505 \\
-A03 & Tempo médio de 107,6 ms, acima de 3,5 ms. RF25. & 4 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 107,554 \\
-A06 & Requisito nuclear (RF18), tempo de 2,3 ms. & 5 tab.; JOIN, WINDOW, COUNT, SUBCONSULTA & 2,265 \\
-A07 & Tempo médio de 15,8 ms, acima de 3,5 ms. RF10. & 6 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 15,848 \\
-A11 & Tempo médio de 3,7 ms, acima de 3,5 ms. RF5. & 4 tab.; JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & 3,681 \\
-A13 & Tempo médio de 10,1 ms, acima de 3,5 ms. RF26. & 4 tab.; JOIN, GROUP BY, SUBCONSULTA & 10,060 \\
-A15 & Tempo médio de 11,7 ms, acima de 3,5 ms. RF31. & 6 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 11,684 \\
-A16 & Tempo médio de 10,2 ms, acima de 3,5 ms. RF3. & 7 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 10,214 \\
-A19 & Tempo médio de 13,0 ms, acima de 3,5 ms. RF25. & 5 tab.; JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & 13,024 \\
+A01 & Tempo médio de 7,0 ms, acima de 3,5 ms. RF25. & 4 tab.; JOIN, GROUP BY, WINDOW, SUBCONSULTA & 5,186 \\
+A02 & Tempo médio de 5,5 ms, acima de 3,5 ms. RF17. & 4 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 3,842 \\
+A03 & Tempo médio de 107,6 ms, acima de 3,5 ms. RF25. & 4 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 106,939 \\
+A06 & Requisito nuclear (RF18), tempo de 2,3 ms. & 5 tab.; JOIN, WINDOW, COUNT, SUBCONSULTA & 1,726 \\
+A07 & Tempo médio de 15,8 ms, acima de 3,5 ms. RF10. & 6 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 14,684 \\
+A11 & Tempo médio de 3,7 ms, acima de 3,5 ms. RF5. & 4 tab.; JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & 2,704 \\
+A13 & Tempo médio de 10,1 ms, acima de 3,5 ms. RF26. & 4 tab.; JOIN, GROUP BY, SUBCONSULTA & 66,275 \\
+A15 & Tempo médio de 11,7 ms, acima de 3,5 ms. RF31. & 6 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 5,464 \\
+A16 & Tempo médio de 10,2 ms, acima de 3,5 ms. RF3. & 7 tab.; JOIN, GROUP BY, COUNT, SUBCONSULTA & 4,810 \\
+A19 & Tempo médio de 13,0 ms, acima de 3,5 ms. RF25. & 5 tab.; JOIN, GROUP BY, WINDOW, COUNT, SUBCONSULTA & 6,382 \\
 \end{longtable}
 }
+
+\section{Planos de otimização por indexação}\label{sec:otim-indice}
+
+Foram construídos três planos de otimização baseados em indexação, todos aplicados às
+consultas originais e comparados ao mesmo baseline. Os scripts usam só \tb{CREATE INDEX} e
+\tb{DROP INDEX}, e cada plano é criado e removido de forma independente
+(\tb{sql/otimizacao/plano}$n$\tb{\_criar.sql} e \tb{plano}$n$\tb{\_remover.sql}, Anexo~D).
+Depois de criar os índices de um plano, executa-se \tb{VACUUM ANALYZE}, o que atualiza as
+estatísticas usadas pelo otimizador e o mapa de visibilidade de que depende a leitura só do
+índice.
+
+\subsection{Baseline: consultas sem indexação}
+
+O baseline é o banco criado por \tb{DDL\_schema.sql}, que não cria índices secundários. Os
+únicos índices presentes são os que o PostgreSQL cria automaticamente para garantir as
+restrições \tb{PRIMARY KEY} e \tb{UNIQUE}; eles fazem parte da integridade do esquema e não
+podem ser removidos sem remover a restrição. Os índices sobre chaves estrangeiras, que na
+versão anterior do DDL eram criados junto com as tabelas, passaram para o Plano~1.
+
+\subsection{Plano 1: índices simples nas chaves estrangeiras}
+
+O primeiro plano cria um índice de uma coluna em cada chave estrangeira que ainda não é
+prefixo de uma chave primária ou de uma restrição \tb{UNIQUE}, num total de 10 índices. É a
+estratégia mais comum na prática: acelera junções e buscas pela tabela filha sem depender
+de uma consulta específica. Chaves como \tb{ce\_pessoa} em \tb{tbl\_atribuicao\_revisao} já
+são atendidas pela restrição \tb{UNIQUE (ce\_pessoa, ce\_submissao)} e não recebem índice.
+
+\subsection{Plano 2: índices compostos}
+
+O segundo plano cria 8 índices compostos escolhidos pelos filtros e junções das 20
+consultas, com as colunas de igualdade primeiro e as de junção em seguida. Por exemplo,
+\tb{idx\_p2\_atrib\_status\_sub\_pessoa (status\_aceite, ce\_submissao, ce\_pessoa)} atende as
+consultas que filtram atribuições aceitas e as agrupam por submissão ou revisor, e
+\tb{idx\_p2\_decisao\_resultado\_sub (resultado\_decisao, ce\_submissao, dt\_decisao)} atende a
+busca da decisão vigente por resultado. Em relação à versão anterior, foram retirados dois
+índices redundantes com restrições \tb{UNIQUE} já existentes.
+
+\subsection{Plano 3: índices de cobertura}
+
+O terceiro plano cria 6 índices de cobertura. Cada um começa pela coluna de junção e inclui,
+como colunas da chave, as demais colunas que as consultas leem da tabela, de modo que o
+otimizador pode responder só com o índice (\textit{index-only scan}), sem visitar a tabela.
+O caso mais claro é \tb{idx\_p3\_revisao\_cob}, que contém as três notas, a recomendação e a
+data de \tb{tbl\_imp\_revisao}, mas não o \tb{parecer\_texto}, que ocupa a maior parte da
+linha. A cláusula \tb{INCLUDE}, comum para esse fim, não foi usada por não fazer parte do
+SQL padrão.
+
+\subsection{Índices usados por consulta}
+
+A Tabela~\ref{tab:indices} mostra, para cada plano, os índices que o otimizador
+efetivamente escolheu, conforme o \tb{EXPLAIN} de cada consulta com o plano criado.
+Consultas ausentes da tabela mantiveram o mesmo plano de execução do baseline em todos os
+planos: elas agregam tabelas inteiras, e o otimizador prefere leitura sequencial com junção
+por \textit{hash}.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}
+                  >{\raggedright\arraybackslash}p{3.6cm}
+                  >{\raggedright\arraybackslash}p{4.4cm}
+                  >{\raggedright\arraybackslash}p{4.9cm}}
+\caption{Índices escolhidos pelo otimizador em cada plano (\tb{EXPLAIN}).}\label{tab:indices}\\
+\toprule
+\textbf{ID} & \textbf{Plano 1} & \textbf{Plano 2} & \textbf{Plano 3}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Plano 1} & \textbf{Plano 2} & \textbf{Plano 3}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+I17 & -- & -- & \tb{idx\_p3\_submissao\_cob}\\
+I24 & -- & -- & \tb{idx\_p3\_revisao\_cob}\\
+A06 & \tb{idx\_atribuicao\_submissao} & \tb{idx\_p2\_atrib\_status\_sub\_pessoa} & \tb{idx\_p3\_atrib\_cob}\\
+A07 & -- & -- & \tb{idx\_p3\_pessoatopico\_cob}\\
+A11 & -- & -- & \tb{idx\_p3\_submissao\_cob}\\
+A13 & \tb{idx\_atribuicao\_submissao} & \tb{idx\_p2\_atrib\_sub\_pessoa}, \tb{idx\_p2\_decisao\_resultado\_sub} & \tb{idx\_p3\_atrib\_cob}, \tb{idx\_p3\_revisao\_cob}, \tb{idx\_p3\_decisao\_cob}\\
+A15 & -- & -- & \tb{idx\_p3\_decisao\_cob}\\
+\end{longtable}
+}
+
+\section{Estudo complementar: reescrita por álgebra relacional}\label{sec:otim-algebra}
+
+Além dos três planos de indexação, as 20 consultas foram reescritas com base em
+equivalências da álgebra relacional. As reescritas foram medidas sem índices secundários,
+contra o mesmo baseline, para comparar o efeito de mudar a consulta com o de mudar as
+estruturas de acesso.
 
 \subsection{Técnicas de álgebra relacional}
 
@@ -528,191 +833,169 @@ A19 & Agrupa por (trilha, revisor) sem juntar tbl\_trilha e tbl\_pessoa. Os nome
 
 O código das reescritas está no Anexo~D.
 
-\section{Plano de otimização 2: indexação}\label{sec:otim-indice}
-
-\subsection{Estratégia de indexação}
-
-Os índices de chave primária e de unicidade já existem. O DDL também cria índices nas chaves
-estrangeiras, e eles fazem parte do baseline. Foram criados 8 índices compostos, escolhidos
-pelos filtros e junções das 20 consultas, com as colunas de igualdade primeiro. Os scripts
-\tb{indices\_criar.sql} e \tb{indices\_remover.sql} usam só \tb{CREATE INDEX} e \tb{DROP INDEX}.
-Depois de criar os índices, executa-se \tb{ANALYZE}.
-
-\subsection{Aplicação por consulta}
-
-{\small
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.9cm}
-                  >{\raggedright\arraybackslash}p{6.4cm}
-                  >{\raggedright\arraybackslash}p{6.0cm}}
-\caption{Índices previstos para cada consulta.}\label{tab:indices}\\
-\toprule
-\textbf{ID} & \textbf{Índices} & \textbf{Motivo}\\
-\midrule
-\endfirsthead
-\toprule
-\textbf{ID} & \textbf{Índices} & \textbf{Motivo}\\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\multicolumn{3}{l}{\textit{Intermediárias}}\\
-\midrule
-I05 & \tb{idx\_atrib\_status\_sub\_pessoa} & Filtro por status aceito e agrupamento por revisor. \\
-I11 & nenhum dedicado & Agregação varre tbl\_imp\_revisao inteira. Só valem os índices de FK do DDL. \\
-I12 & nenhum dedicado & Agregação sobre todas as revisões. \\
-I17 & \tb{idx\_pessoainst\_pessoa\_inst} & Join de vínculo por pessoa e período. \\
-I18 & \tb{idx\_pessoainst\_pessoa\_inst} & Join de vínculo por pessoa e período. \\
-I22 & nenhum dedicado & O filtro dt\_resposta IS NOT NULL seleciona quase todas as linhas. \\
-I23 & nenhum dedicado & Agregação sobre todas as atribuições. \\
-I24 & \tb{idx\_subtopico\_topico\_sub}, \tb{idx\_pessoatopico\_topico\_pessoa} & Join por (pessoa, tópico) e por tópico. \\
-I25 & \tb{idx\_atrib\_pessoa\_sub}, \tb{idx\_subtopico\_topico\_sub}, \tb{idx\_pessoatopico\_topico\_pessoa} & Join atribuição, tópico da submissão e expertise do revisor. \\
-I29 & \tb{idx\_pessoainst\_pessoa\_inst} & Agregação por pessoa coberta pelo índice. \\
-\midrule
-\multicolumn{3}{l}{\textit{Avançadas}}\\
-\midrule
-A01 & nenhum dedicado & Agregação sobre todas as revisões. \\
-A02 & \tb{idx\_atrib\_status\_sub\_pessoa} & Filtro por status e agrupamento por revisor. \\
-A03 & nenhum dedicado & Agregação sobre todas as revisões. \\
-A06 & \tb{idx\_conflito\_pessoa\_sub}, \tb{idx\_atrib\_status\_sub\_pessoa} & Busca do conflito por (pessoa, submissão). \\
-A07 & \tb{idx\_atrib\_pessoa\_sub}, \tb{idx\_subtopico\_topico\_sub}, \tb{idx\_pessoatopico\_topico\_pessoa} & Verificação de tópico em comum por atribuição. \\
-A11 & \tb{idx\_submissao\_status\_trilha}, \tb{idx\_pessoainst\_pessoa\_inst} & Filtro por status aceita e join de vínculo por período. \\
-A13 & \tb{idx\_decisao\_sub\_data} & Última decisão por submissão. \\
-A15 & \tb{idx\_decisao\_sub\_data} & Última decisão por submissão. \\
-A16 & \tb{idx\_atrib\_status\_sub\_pessoa} & Revisores aceitos por pessoa e submissão. \\
-A19 & nenhum dedicado & Agregação sobre todas as revisões. \\
-\end{longtable}
-}
-
 \section{Análise de desempenho}\label{sec:desempenho}
 
 \subsection{Metodologia}
 
-Os testes rodaram num PostgreSQL 18 local, em Windows, com processador Intel Core i5-12600H
-e 31,7 GB de memória, com configuração padrão do servidor. Cada consulta foi executada 21
-vezes por plano: a primeira serve de aquecimento e é descartada, e as 20 seguintes são
-registradas. O tempo é o informado por \tb{\textbackslash timing} do \tb{psql}, com a saída
-descartada.
+Os testes rodaram num PostgreSQL 18.7 em contêiner Docker (imagem oficial \tb{postgres:18}),
+sobre Linux, com processador AMD Ryzen 7 5700X (8 núcleos) e 32 GB de memória, com a
+configuração padrão do servidor. O banco foi criado só com \tb{DDL\_schema.sql} e populado
+com os scripts do Anexo~B. Cada consulta foi executada 21 vezes seguidas por plano: a
+primeira serve de aquecimento e é descartada, e as 20 seguintes são registradas. O tempo é o
+informado por \tb{\textbackslash timing} do \tb{psql}, com a saída descartada. O processo é
+automatizado por \tb{sql/otimizacao/medir\_planos.sh}, e as estatísticas são calculadas por
+\tb{sql/otimizacao/resumir.py} (Anexo~D).
 
-São quatro planos: baseline (consultas originais, sem os índices novos), álgebra (reescritas,
-sem os índices novos), índices (consultas originais com os 8 índices) e álgebra com índices.
-O \textit{speedup} da execução $i$ é $S_i=t^{base}_i/t^{plano}_i$. Reportamos a média
-$\bar{S}$ e o desvio padrão amostral $\sigma$ dos 20 valores de $S_i$. Valores acima de 1
-indicam ganho.
+São cinco configurações: baseline (consultas originais, sem índices secundários), Plano~1,
+Plano~2 e Plano~3 (consultas originais com os índices de cada plano) e, como estudo
+complementar, a álgebra (reescritas, sem índices secundários). O \textit{speedup} da
+execução $i$ é $S_i=t^{base}_i/t^{plano}_i$. Reportamos a média $\bar{S}$ e o desvio padrão
+amostral $\sigma$ dos 20 valores de $S_i$. Valores acima de 1 indicam ganho.
 
 \subsection{Resultados}
 
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{1.0cm}
-                  >{\raggedleft\arraybackslash}p{2.6cm}
-                  >{\raggedleft\arraybackslash}p{2.6cm}
-                  >{\raggedleft\arraybackslash}p{2.6cm}
-                  >{\raggedleft\arraybackslash}p{3.0cm}}
-\caption{Tempo médio em milissegundos de cada plano (20 execuções).}\label{tab:tempos}\\
+                  >{\raggedleft\arraybackslash}p{2.2cm}
+                  >{\raggedleft\arraybackslash}p{2.2cm}
+                  >{\raggedleft\arraybackslash}p{2.2cm}
+                  >{\raggedleft\arraybackslash}p{2.2cm}
+                  >{\raggedleft\arraybackslash}p{2.2cm}}
+\caption{Tempo médio em milissegundos de cada configuração (20 execuções).}\label{tab:tempos}\\
 \toprule
-\textbf{ID} & \textbf{Baseline} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
+\textbf{ID} & \textbf{Baseline} & \textbf{Plano 1} & \textbf{Plano 2} & \textbf{Plano 3} & \textbf{Álgebra}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{ID} & \textbf{Baseline} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
+\textbf{ID} & \textbf{Baseline} & \textbf{Plano 1} & \textbf{Plano 2} & \textbf{Plano 3} & \textbf{Álgebra}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{6}{l}{\textit{Intermediárias}}\\
+\midrule
+I05 & 3,481 & 3,530 & 3,632 & 3,584 & 2,077 \\
+I11 & 3,119 & 3,145 & 3,184 & 3,287 & 2,405 \\
+I12 & 4,936 & 4,970 & 5,140 & 5,115 & 4,711 \\
+I17 & 5,591 & 5,384 & 5,481 & 5,374 & 4,246 \\
+I18 & 5,031 & 4,982 & 5,106 & 5,105 & 5,096 \\
+I22 & 3,671 & 3,617 & 3,690 & 3,616 & 2,447 \\
+I23 & 2,512 & 2,624 & 2,496 & 2,498 & 1,546 \\
+I24 & 9,837 & 10,013 & 9,858 & 9,161 & 9,785 \\
+I25 & 10,360 & 10,537 & 10,610 & 10,457 & 5,204 \\
+I29 & 3,244 & 3,263 & 3,327 & 2,983 & 1,238 \\
+\midrule
+\multicolumn{6}{l}{\textit{Avançadas}}\\
+\midrule
+A01 & 5,186 & 5,520 & 5,458 & 5,141 & 4,411 \\
+A02 & 3,842 & 3,849 & 3,967 & 3,901 & 3,456 \\
+A03 & 106,939 & 106,575 & 107,039 & 106,076 & 5,625 \\
+A06 & 1,726 & 1,744 & 1,798 & 1,891 & 1,572 \\
+A07 & 14,684 & 14,690 & 14,503 & 14,866 & 3,228 \\
+A11 & 2,704 & 2,807 & 2,730 & 2,714 & 2,376 \\
+A13 & 66,275 & 5,380 & 5,377 & 5,123 & 2,605 \\
+A15 & 5,464 & 5,506 & 5,530 & 5,536 & 3,319 \\
+A16 & 4,810 & 4,846 & 5,202 & 4,909 & 5,065 \\
+A19 & 6,382 & 6,399 & 6,383 & 6,500 & 5,419 \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.6cm}
+                  >{\raggedleft\arraybackslash}p{2.8cm}
+                  >{\raggedleft\arraybackslash}p{2.8cm}
+                  >{\raggedleft\arraybackslash}p{2.8cm}
+                  >{\raggedleft\arraybackslash}p{2.8cm}}
+\caption{\textit{Speedup} médio $\pm$ desvio padrão em relação ao baseline.}\label{tab:speedup}\\
+\toprule
+\textbf{ID} & \textbf{Plano 1} & \textbf{Plano 2} & \textbf{Plano 3} & \textbf{Álgebra}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Plano 1} & \textbf{Plano 2} & \textbf{Plano 3} & \textbf{Álgebra}\\
 \midrule
 \endhead
 \bottomrule
 \endfoot
 \multicolumn{5}{l}{\textit{Intermediárias}}\\
 \midrule
-I05 & 4,969 & 6,069 & 6,587 & 2,762 \\
-I11 & 5,233 & 6,336 & 4,002 & 3,451 \\
-I12 & 7,305 & 7,540 & 5,939 & 5,599 \\
-I17 & 7,309 & 5,595 & 7,953 & 6,045 \\
-I18 & 8,530 & 7,177 & 6,636 & 7,073 \\
-I22 & 4,351 & 2,857 & 5,073 & 3,110 \\
-I23 & 3,800 & 2,920 & 4,509 & 2,440 \\
-I24 & 12,372 & 10,583 & 10,952 & 10,331 \\
-I25 & 11,898 & 6,699 & 11,575 & 6,378 \\
-I29 & 3,955 & 1,500 & 4,362 & 1,434 \\
+I05 & $0,99\pm 0,02$ & $0,96\pm 0,04$ & $0,97\pm 0,04$ & $1,68\pm 0,08$ \\
+I11 & $0,99\pm 0,04$ & $0,98\pm 0,05$ & $0,95\pm 0,03$ & $1,30\pm 0,05$ \\
+I12 & $0,99\pm 0,01$ & $0,96\pm 0,03$ & $0,97\pm 0,02$ & $1,05\pm 0,02$ \\
+I17 & $1,04\pm 0,04$ & $1,02\pm 0,06$ & $1,04\pm 0,04$ & $1,32\pm 0,06$ \\
+I18 & $1,01\pm 0,04$ & $0,99\pm 0,05$ & $0,99\pm 0,04$ & $0,99\pm 0,04$ \\
+I22 & $1,02\pm 0,02$ & $1,00\pm 0,03$ & $1,02\pm 0,02$ & $1,50\pm 0,03$ \\
+I23 & $0,96\pm 0,06$ & $1,01\pm 0,05$ & $1,01\pm 0,04$ & $1,63\pm 0,07$ \\
+I24 & $0,98\pm 0,02$ & $1,00\pm 0,02$ & $1,07\pm 0,02$ & $1,01\pm 0,01$ \\
+I25 & $0,98\pm 0,01$ & $0,98\pm 0,01$ & $0,99\pm 0,01$ & $1,99\pm 0,02$ \\
+I29 & $0,99\pm 0,01$ & $1,01\pm 0,16$ & $1,09\pm 0,01$ & $2,62\pm 0,02$ \\
 \midrule
 \multicolumn{5}{l}{\textit{Avançadas}}\\
 \midrule
-A01 & 7,040 & 5,394 & 6,427 & 5,002 \\
-A02 & 5,505 & 4,665 & 5,100 & 4,193 \\
-A03 & 107,554 & 6,531 & 107,804 & 6,496 \\
-A06 & 2,265 & 2,304 & 2,786 & 2,295 \\
-A07 & 15,848 & 3,894 & 16,704 & 3,730 \\
-A11 & 3,681 & 3,269 & 3,786 & 3,499 \\
-A13 & 10,060 & 4,020 & 5,974 & 3,262 \\
-A15 & 11,684 & 4,894 & 6,515 & 3,871 \\
-A16 & 10,214 & 9,199 & 6,684 & 5,834 \\
-A19 & 13,024 & 6,721 & 7,919 & 6,198 \\
-\end{longtable}
-}
-
-{\small
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{1.0cm}
-                  >{\raggedleft\arraybackslash}p{3.2cm}
-                  >{\raggedleft\arraybackslash}p{3.2cm}
-                  >{\raggedleft\arraybackslash}p{3.8cm}}
-\caption{\textit{Speedup} médio $\pm$ desvio padrão em relação ao baseline.}\label{tab:speedup}\\
-\toprule
-\textbf{ID} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
+A01 & $0,94\pm 0,03$ & $0,97\pm 0,12$ & $1,01\pm 0,03$ & $1,18\pm 0,05$ \\
+A02 & $1,00\pm 0,03$ & $0,97\pm 0,04$ & $0,98\pm 0,02$ & $1,11\pm 0,04$ \\
+A03 & $1,00\pm 0,02$ & $1,00\pm 0,03$ & $1,01\pm 0,02$ & $19,02\pm 0,50$ \\
+A06 & $0,99\pm 0,03$ & $0,96\pm 0,02$ & $0,91\pm 0,04$ & $1,10\pm 0,05$ \\
+A07 & $1,00\pm 0,01$ & $1,01\pm 0,01$ & $0,99\pm 0,02$ & $4,55\pm 0,10$ \\
+A11 & $0,96\pm 0,04$ & $0,99\pm 0,01$ & $1,00\pm 0,01$ & $1,14\pm 0,02$ \\
+A13 & $12,32\pm 0,03$ & $12,32\pm 0,04$ & $12,94\pm 0,13$ & $25,47\pm 0,81$ \\
+A15 & $0,99\pm 0,01$ & $0,99\pm 0,01$ & $0,99\pm 0,01$ & $1,65\pm 0,01$ \\
+A16 & $0,99\pm 0,01$ & $0,92\pm 0,00$ & $0,98\pm 0,02$ & $0,95\pm 0,01$ \\
+A19 & $1,00\pm 0,01$ & $1,00\pm 0,01$ & $0,98\pm 0,01$ & $1,18\pm 0,01$ \\
 \midrule
-\endfirsthead
-\toprule
-\textbf{ID} & \textbf{Álgebra} & \textbf{Índices} & \textbf{Álgebra + índices}\\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\multicolumn{4}{l}{\textit{Intermediárias}}\\
-\midrule
-I05 & $0,95\pm 0,37$ & $0,79\pm 0,18$ & $1,81\pm 0,28$ \\
-I11 & $0,90\pm 0,37$ & $1,32\pm 0,44$ & $1,55\pm 0,48$ \\
-I12 & $1,03\pm 0,29$ & $1,23\pm 0,21$ & $1,31\pm 0,21$ \\
-I17 & $1,32\pm 0,31$ & $0,93\pm 0,13$ & $1,22\pm 0,31$ \\
-I18 & $1,25\pm 0,44$ & $1,31\pm 0,38$ & $1,21\pm 0,29$ \\
-I22 & $1,53\pm 0,17$ & $0,88\pm 0,16$ & $1,43\pm 0,23$ \\
-I23 & $1,36\pm 0,43$ & $0,88\pm 0,32$ & $1,58\pm 0,42$ \\
-I24 & $1,17\pm 0,16$ & $1,13\pm 0,17$ & $1,20\pm 0,17$ \\
-I25 & $1,79\pm 0,22$ & $1,03\pm 0,08$ & $1,87\pm 0,16$ \\
-I29 & $2,70\pm 0,44$ & $0,92\pm 0,11$ & $2,78\pm 0,30$ \\
-\midrule
-\multicolumn{4}{l}{\textit{Avançadas}}\\
-\midrule
-A01 & $1,32\pm 0,33$ & $1,11\pm 0,25$ & $1,41\pm 0,28$ \\
-A02 & $1,19\pm 0,14$ & $1,08\pm 0,10$ & $1,32\pm 0,12$ \\
-A03 & $16,52\pm 1,00$ & $1,00\pm 0,02$ & $16,61\pm 0,96$ \\
-A06 & $0,99\pm 0,11$ & $0,83\pm 0,11$ & $0,99\pm 0,04$ \\
-A07 & $4,11\pm 0,42$ & $0,95\pm 0,02$ & $4,26\pm 0,24$ \\
-A11 & $1,13\pm 0,08$ & $0,98\pm 0,07$ & $1,06\pm 0,13$ \\
-A13 & $2,53\pm 0,75$ & $1,68\pm 0,46$ & $3,08\pm 0,82$ \\
-A15 & $2,47\pm 0,66$ & $1,79\pm 0,32$ & $3,02\pm 0,58$ \\
-A16 & $1,11\pm 0,45$ & $1,52\pm 0,54$ & $1,75\pm 0,69$ \\
-A19 & $1,97\pm 0,83$ & $1,65\pm 0,65$ & $2,11\pm 0,82$ \\
+Média & $1,56$ & $1,55$ & $1,59$ & $3,62$ \\
+Sem A13 & $0,99$ & $0,99$ & $1,00$ & $2,47$ \\
 \end{longtable}
 }
 
 \subsection{Discussão}
 
-A média dos \textit{speedups} das 20 consultas foi 2,37 para a álgebra, 1,15
-para os índices e 2,58 para os dois combinados. A média da álgebra é puxada pela
-A03 e deve ser lida com cuidado. O maior ganho isolado da álgebra
-foi 16,52, na A03, onde a subconsulta correlacionada sobre a CTE foi trocada por uma
-janela. Com ganho acima de 5\%, a álgebra melhorou 16 consultas e piorou
-1 (abaixo de 0,95), os índices melhoraram 10 e pioraram
-6, e a combinação melhorou 19 e piorou 0.
+A média dos \textit{speedups} das 20 consultas foi 1,56 no Plano~1, 1,55 no Plano~2 e 1,59
+no Plano~3, mas essas médias são puxadas por uma única consulta. Sem a A13, os três planos
+ficam entre 0,99 e 1,00, e a mediana de cada plano é 0,99. Ou seja, com o volume
+atual de dados, a indexação só trouxe ganho relevante onde mudou o plano de execução de forma
+substancial.
 
-Os índices sozinhos ajudaram pouco. O banco tem poucos milhares de linhas por tabela e cabe
-na memória, então o otimizador costuma preferir a leitura sequencial, e algumas consultas
-ficaram um pouco mais lentas. Os índices compensaram quando combinados com as reescritas,
-que passam a expor junções e filtros que eles atendem. Nas consultas marcadas com
-``nenhum dedicado'' na Tabela~\ref{tab:indices}, a agregação varre a tabela inteira, e o
-ganho só pode vir da reescrita. A consulta A06 não melhorou em nenhum plano.
+Esse caso é a A13, com \textit{speedup} de 12,32 no Plano~1, 12,32 no Plano~2 e 12,94 no
+Plano~3. No baseline, a consulta percorre as atribuições de cada submissão aceita num laço
+aninhado, e a única estrutura disponível é o índice da restrição
+\tb{UNIQUE (ce\_pessoa, ce\_submissao)}, cuja primeira coluna não é a usada na busca; o
+PostgreSQL varre esse índice inteiro a cada iteração. Qualquer índice que comece por
+\tb{ce\_submissao} resolve o problema, por isso os três planos têm ganho parecido. O Plano~3
+é um pouco melhor porque responde também às buscas em \tb{tbl\_imp\_revisao} e
+\tb{tbl\_imp\_decisao} só pelo índice.
+
+Nas demais consultas, a agregação percorre tabelas inteiras, que têm no máximo 8.250 linhas e
+cabem na memória. Para esse padrão, leitura sequencial com junção por \textit{hash} é o
+plano mais barato, e o otimizador manteve esse plano mesmo com os índices disponíveis
+(Tabela~\ref{tab:indices}). As pequenas perdas têm duas origens. Na A06 com o Plano~3
+(0,91), o otimizador trocou o plano para usar o índice de cobertura, e o novo plano foi um
+pouco mais lento. Na A16 com o Plano~2 (0,92) e na A01 com o Plano~1 (0,94), o plano de
+execução não mudou; como o \tb{\textbackslash timing} inclui o planejamento, a perda vem do
+tempo extra que o otimizador gasta avaliando os índices disponíveis (na A16, o planejamento
+passou de cerca de 1,8 ms para cerca de 2,1 ms). O Plano~3 deu ganhos pequenos e
+consistentes onde a leitura só do índice substituiu a leitura da tabela, como na I24 (1,07),
+em que o índice de cobertura evita ler o \tb{parecer\_texto} de \tb{tbl\_imp\_revisao}.
+Diferenças de até cerca de 9\% em consultas cujo plano de execução não mudou, como a I29,
+foram tratadas como variação entre rodadas, e não como efeito dos índices.
+
+A reescrita por álgebra, medida como estudo complementar, teve média de 3,62 e melhorou 16
+das 20 consultas com ganho acima de 5\%, sem nenhuma piora abaixo de 0,95. Os maiores ganhos
+vieram de eliminar subconsultas correlacionadas: A13 (25,47), A03 (19,02) e A07 (4,55). Para
+este banco, portanto, mudar a forma da consulta teve mais efeito do que acrescentar estruturas
+de acesso. A indexação tende a ganhar importância com o crescimento das tabelas, quando a
+leitura sequencial deixa de caber na memória e consultas seletivas passam a dominar.
+
+Entre os planos de indexação, o Plano~1 é o de melhor custo-benefício: com 10 índices de uma
+coluna, obtém praticamente o mesmo ganho dos outros dois e ainda protege as operações de
+exclusão e atualização nas tabelas referenciadas. O Plano~3 tem o maior ganho, mas seus
+índices repetem boa parte das colunas das tabelas e aumentam o custo de escrita.
 
 Limitações: a medição vem de uma única máquina e de um único servidor, o tempo inclui o
-cliente e o banco é pequeno. Valores absolutos podem variar em outro ambiente, e a ordem dos
-planos pode ser reproduzida com os scripts do Anexo~D.
+cliente e o banco é pequeno. Valores absolutos podem variar em outro ambiente; a medição pode
+ser reproduzida com os scripts do Anexo~D.
 
 \renewcommand{\refname}{Referências}
 \bibliographystyle{apalike}
@@ -802,6 +1085,8 @@ CREATE TABLE tbl_topico (
 CREATE TABLE tbl_submissao (
     cp_id_submissao BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
     ce_trilha BIGINT NOT NULL,
+    ce_autor_responsavel BIGINT NOT NULL,
+    ce_topico_principal BIGINT NOT NULL,
     titulo_submissao VARCHAR(500) NOT NULL,
     resumo_submissao VARCHAR(4000) NOT NULL,
     idioma_submissao CHAR(2) NOT NULL,
@@ -816,7 +1101,6 @@ CREATE TABLE tbl_pessoa_submissao (
     ce_pessoa BIGINT NOT NULL,
     ce_submissao BIGINT NOT NULL,
     ordem_autoria INTEGER NOT NULL CHECK (ordem_autoria >= 1),
-    ind_responsavel BOOLEAN NOT NULL,
     PRIMARY KEY (ce_pessoa, ce_submissao),
     UNIQUE (ce_submissao, ordem_autoria),
     FOREIGN KEY (ce_pessoa) REFERENCES tbl_pessoa (cp_id_pessoa),
@@ -902,22 +1186,30 @@ CREATE TABLE tbl_imp_decisao (
     FOREIGN KEY (ce_responsavel) REFERENCES tbl_pessoa (cp_id_pessoa)
 );
 
-CREATE INDEX idx_pessoa_instituicao_instituicao ON tbl_pessoa_instituicao (ce_instituicao);
-CREATE INDEX idx_edicao_evento ON tbl_edicao (ce_evento);
-CREATE INDEX idx_trilha_edicao ON tbl_trilha (ce_edicao);
-CREATE INDEX idx_trilha_coordenador ON tbl_trilha (ce_coordenador);
-CREATE INDEX idx_submissao_trilha ON tbl_submissao (ce_trilha);
-CREATE INDEX idx_submissao_topico_topico ON tbl_submissao_topico (ce_topico);
-CREATE INDEX idx_pessoa_topico_topico ON tbl_pessoa_topico (ce_topico);
-CREATE INDEX idx_atribuicao_submissao ON tbl_atribuicao_revisao (ce_submissao);
-CREATE INDEX idx_conflito_submissao ON tbl_conflito_interesse (ce_submissao);
-CREATE INDEX idx_decisao_responsavel ON tbl_imp_decisao (ce_responsavel);
+-- Participações mínimas da submissão (RF7 e RF9).
+-- As chaves estrangeiras abaixo fecham um ciclo com tbl_pessoa_submissao e
+-- tbl_submissao_topico e por isso são criadas depois das tabelas. São
+-- deferíveis: a verificação ocorre no COMMIT, o que permite inserir a
+-- submissão, sua autoria e seus tópicos na mesma transação.
+-- O responsável tem de ser um dos autores da submissão; como a coluna é
+-- NOT NULL, toda submissão tem ao menos um autor e exatamente um responsável.
+ALTER TABLE tbl_submissao ADD CONSTRAINT fk_submissao_autor_responsavel
+    FOREIGN KEY (ce_autor_responsavel, cp_id_submissao)
+    REFERENCES tbl_pessoa_submissao (ce_pessoa, ce_submissao)
+    DEFERRABLE INITIALLY DEFERRED;
+-- O tópico principal tem de estar entre os tópicos da submissão; toda
+-- submissão tem, portanto, ao menos um tópico.
+ALTER TABLE tbl_submissao ADD CONSTRAINT fk_submissao_topico_principal
+    FOREIGN KEY (cp_id_submissao, ce_topico_principal)
+    REFERENCES tbl_submissao_topico (ce_submissao, ce_topico)
+    DEFERRABLE INITIALLY DEFERRED;
 \end{lstlisting}
 
 \section*{Anexo B -- Script de população}
 
-Os 15 arquivos \tb{sql/populate\_*.sql} têm \tb{INSERT} de várias linhas e são executados na
-ordem da Tabela~\ref{tab:populacao}. Por serem extensos, estão no repositório e não neste
+Os 13 arquivos \tb{sql/populate\_*.sql} têm \tb{INSERT} de várias linhas e são executados na
+ordem da Tabela~\ref{tab:populacao}; \tb{populate\_submissao.sql} carrega, numa só transação,
+as tabelas 8 a 10. Por serem extensos, estão no repositório e não neste
 texto. O arquivo \tb{sql/validacao\_dados.sql} confere a integridade depois da carga.
 
 \pendente{link público dos scripts de população (sem autenticação)}
@@ -1581,23 +1873,128 @@ ORDER BY atribuicoes_sem_conflito_registrado DESC, t.nm_trilha;
 
 \section*{Anexo D -- Scripts de otimização e medição}
 
-As consultas originais estão no Anexo~C. Abaixo, os índices e as 20 reescritas. Os arquivos
-estão em \tb{sql/otimizacao/}, com as versões originais em \tb{baseline/} e as reescritas em
-\tb{algebra/}. A medição foi feita com o cliente \tb{psql} do PostgreSQL, executando cada
-arquivo 21 vezes com \tb{\textbackslash timing}. Os resultados brutos estão em
-\tb{docs/resultados/}.
+As consultas originais estão no Anexo~C. Abaixo, os três planos de indexação, os scripts de
+medição e as 20 reescritas por álgebra. Os arquivos estão em \tb{sql/otimizacao/}, com as
+versões originais em \tb{baseline/} e as reescritas em \tb{algebra/}. Cada plano tem um
+script de remoção (\tb{plano}$n$\tb{\_remover.sql}) com os \tb{DROP INDEX} correspondentes.
+Os resultados brutos e o resumo estão em \tb{docs/resultados/}.
 
-\paragraph{Índices}
+\paragraph{Plano 1 -- índices simples nas chaves estrangeiras}
 \begin{lstlisting}
-CREATE INDEX idx_atrib_status_sub_pessoa ON tbl_atribuicao_revisao (status_aceite, ce_submissao, ce_pessoa);
-CREATE INDEX idx_atrib_pessoa_sub ON tbl_atribuicao_revisao (ce_pessoa, ce_submissao);
-CREATE INDEX idx_subtopico_topico_sub ON tbl_submissao_topico (ce_topico, ce_submissao);
-CREATE INDEX idx_pessoatopico_topico_pessoa ON tbl_pessoa_topico (ce_topico, ce_pessoa);
-CREATE INDEX idx_conflito_pessoa_sub ON tbl_conflito_interesse (ce_pessoa, ce_submissao);
-CREATE INDEX idx_submissao_status_trilha ON tbl_submissao (status_submissao, ce_trilha);
-CREATE INDEX idx_pessoainst_pessoa_inst ON tbl_pessoa_instituicao (ce_pessoa, ce_instituicao, dt_inicio, dt_fim);
-CREATE INDEX idx_decisao_sub_data ON tbl_imp_decisao (ce_submissao, dt_decisao);
+-- Plano 1: índices simples nas chaves estrangeiras.
+-- Uma coluna por índice, só nas chaves estrangeiras que ainda não são
+-- prefixo de uma chave primária ou de uma restrição UNIQUE.
+CREATE INDEX idx_pessoa_instituicao_instituicao ON tbl_pessoa_instituicao (ce_instituicao);
+CREATE INDEX idx_edicao_evento ON tbl_edicao (ce_evento);
+CREATE INDEX idx_trilha_edicao ON tbl_trilha (ce_edicao);
+CREATE INDEX idx_trilha_coordenador ON tbl_trilha (ce_coordenador);
+CREATE INDEX idx_submissao_trilha ON tbl_submissao (ce_trilha);
+CREATE INDEX idx_submissao_topico_topico ON tbl_submissao_topico (ce_topico);
+CREATE INDEX idx_pessoa_topico_topico ON tbl_pessoa_topico (ce_topico);
+CREATE INDEX idx_atribuicao_submissao ON tbl_atribuicao_revisao (ce_submissao);
+CREATE INDEX idx_conflito_submissao ON tbl_conflito_interesse (ce_submissao);
+CREATE INDEX idx_decisao_responsavel ON tbl_imp_decisao (ce_responsavel);
 \end{lstlisting}
+
+\paragraph{Plano 2 -- índices compostos}
+\begin{lstlisting}
+-- Plano 2: índices compostos guiados pelos filtros e junções das 20 consultas.
+-- Colunas de igualdade (filtro) primeiro, depois as colunas de junção.
+CREATE INDEX idx_p2_atrib_status_sub_pessoa ON tbl_atribuicao_revisao (status_aceite, ce_submissao, ce_pessoa);
+CREATE INDEX idx_p2_atrib_sub_pessoa ON tbl_atribuicao_revisao (ce_submissao, ce_pessoa);
+CREATE INDEX idx_p2_subtopico_topico_sub ON tbl_submissao_topico (ce_topico, ce_submissao);
+CREATE INDEX idx_p2_pessoatopico_topico_pessoa ON tbl_pessoa_topico (ce_topico, ce_pessoa);
+CREATE INDEX idx_p2_conflito_sub_pessoa ON tbl_conflito_interesse (ce_submissao, ce_pessoa);
+CREATE INDEX idx_p2_submissao_status_trilha ON tbl_submissao (status_submissao, ce_trilha);
+CREATE INDEX idx_p2_pessoainst_pessoa_datas ON tbl_pessoa_instituicao (ce_pessoa, dt_inicio, dt_fim);
+CREATE INDEX idx_p2_decisao_resultado_sub ON tbl_imp_decisao (resultado_decisao, ce_submissao, dt_decisao);
+\end{lstlisting}
+
+\paragraph{Plano 3 -- índices de cobertura}
+\begin{lstlisting}
+-- Plano 3: índices de cobertura.
+-- Cada índice começa pela coluna de junção e inclui, como colunas-chave,
+-- as demais colunas lidas pelas consultas, para permitir leitura só do
+-- índice (index-only scan) sem acessar a tabela. Não se usa INCLUDE,
+-- que não faz parte do SQL padrão.
+CREATE INDEX idx_p3_atrib_cob ON tbl_atribuicao_revisao (ce_submissao, cp_id_atribuicao, ce_pessoa, status_aceite, tp_origem_atribuicao, dt_atribuicao, dt_resposta);
+CREATE INDEX idx_p3_revisao_cob ON tbl_imp_revisao (ce_atribuicao, nota_metodologia, nota_originalidade, nota_relevancia, recomendacao_final, dt_revisao);
+CREATE INDEX idx_p3_submissao_cob ON tbl_submissao (cp_id_submissao, ce_trilha, status_submissao, dt_registro);
+CREATE INDEX idx_p3_pessoainst_cob ON tbl_pessoa_instituicao (ce_pessoa, dt_inicio, dt_fim, ce_instituicao);
+CREATE INDEX idx_p3_pessoatopico_cob ON tbl_pessoa_topico (ce_pessoa, ce_topico, nivel_expertise);
+CREATE INDEX idx_p3_decisao_cob ON tbl_imp_decisao (ce_submissao, dt_decisao, resultado_decisao);
+\end{lstlisting}
+
+\paragraph{Medição (\tb{medir\_planos.sh})}
+\begin{lstlisting}[language=bash]
+#!/usr/bin/env bash
+# Mede as 20 consultas escolhidas no baseline (sem índices secundários),
+# nos três planos de indexação e na reescrita por álgebra relacional.
+#
+# Pré-requisito: banco criado só com sql/DDL_schema.sql (que não cria
+# índices secundários) e populado com sql/populate_*.sql.
+#
+# Uso (psql local):
+#   PSQL="psql -U postgres -d sciencereview" sql/otimizacao/medir_planos.sh
+# Uso (PostgreSQL em contêiner):
+#   PSQL="docker exec -i <contêiner> psql -U postgres -d sciencereview" sql/otimizacao/medir_planos.sh
+#
+# Cada consulta roda N+1 vezes seguidas por plano; a primeira é aquecimento
+# e é descartada. O tempo é o de \timing do psql, com a saída descartada.
+# Gera docs/resultados/<plano>.csv no formato "Id","Execucao","Ms".
+set -euo pipefail
+cd "$(dirname "$0")"
+
+PSQL=${PSQL:-psql}
+N=${N:-20}
+SAIDA=${SAIDA:-../../docs/resultados}
+CONSULTAS="I05 I11 I12 I17 I18 I22 I23 I24 I25 I29 A01 A02 A03 A06 A07 A11 A13 A15 A16 A19"
+PLANOS="p0_baseline p1_indices_fk p2_indices_compostos p3_indices_cobertura pa_algebra"
+
+sql() { $PSQL -q -v ON_ERROR_STOP=1 "$@"; }
+
+medir() { # $1 = plano, $2 = pasta das consultas
+  local script
+  script=$(mktemp)
+  {
+    echo '\o /dev/null'
+    echo '\timing on'
+    for q in $CONSULTAS; do
+      echo "\\echo @@$q"
+      for _ in $(seq 0 "$N"); do cat "$2/$q.sql"; echo; done
+    done
+  } > "$script"
+  sql < "$script" | awk -v plano="$1" '
+    BEGIN { print "\"Id\",\"Execucao\",\"Ms\"" }
+    /^@@/ { id = substr($0, 3); k = -1; next }
+    /^Time: / { k++; if (k > 0) printf "\"%s\",\"%d\",\"%s\"\n", id, k, $2 }
+  ' > "$SAIDA/$1.csv"
+  rm -f "$script"
+  echo "$1: $(($(wc -l < "$SAIDA/$1.csv") - 1)) medições"
+}
+
+mkdir -p "$SAIDA"
+for p in $PLANOS; do
+  case $p in
+    p1_*) sql < plano1_criar.sql ;;
+    p2_*) sql < plano2_criar.sql ;;
+    p3_*) sql < plano3_criar.sql ;;
+  esac
+  echo 'VACUUM ANALYZE;' | sql
+  if [ "$p" = pa_algebra ]; then medir "$p" algebra; else medir "$p" baseline; fi
+  case $p in
+    p1_*) sql < plano1_remover.sql ;;
+    p2_*) sql < plano2_remover.sql ;;
+    p3_*) sql < plano3_remover.sql ;;
+  esac
+done
+\end{lstlisting}
+
+O resumo (\tb{resumir.py}) lê os arquivos CSV, calcula $S_i=t^{base}_i/t^{plano}_i$ para cada
+execução e grava a média e o desvio padrão amostral de cada consulta e plano em
+\tb{docs/resultados/resumo.csv}.
+
+\paragraph{Reescritas por álgebra relacional}
 
 \paragraph{I05}
 \begin{lstlisting}
@@ -1958,16 +2355,19 @@ Requisitos: PostgreSQL 18 e pgAdmin.
 \item Abrir o \textit{Query Tool} nesse banco e executar \tb{sql/DDL\_schema.sql}.
 \item Executar, nesta ordem, os arquivos de população: \tb{populate\_instituicao},
 \tb{populate\_pessoa}, \tb{populate\_pessoa\_instituicao}, \tb{populate\_evento},
-\tb{populate\_edicao}, \tb{populate\_trilha}, \tb{populate\_topico}, \tb{populate\_submissao},
-\tb{populate\_pessoa\_submissao}, \tb{populate\_submissao\_topico}, \tb{populate\_pessoa\_topico},
+\tb{populate\_edicao}, \tb{populate\_trilha}, \tb{populate\_topico}, \tb{populate\_submissao}
+(que inclui autoria e tópicos das submissões, numa transação), \tb{populate\_pessoa\_topico},
 \tb{populate\_atribuicao\_revisao}, \tb{populate\_conflito\_interesse}, \tb{populate\_imp\_revisao}
 e \tb{populate\_imp\_decisao}.
 \item Executar \tb{sql/validacao\_dados.sql} e conferir que todas as contagens são zero.
 \item Executar cada consulta de \tb{sql/consultas.sql}.
-\item Para medir, repetir cada consulta 20 vezes com \tb{EXPLAIN (ANALYZE)} e anotar o
-\textit{Execution Time}, primeiro com os arquivos de \tb{baseline/} e \tb{algebra/} sem
-índices, depois após \tb{indices\_criar.sql} e \tb{ANALYZE}. Os índices saem com
-\tb{indices\_remover.sql}.
+\item Para medir, executar \tb{sql/otimizacao/medir\_planos.sh}, que mede o baseline, os três
+planos de indexação e as reescritas por álgebra (21 execuções por consulta, descartando a
+primeira), e depois \tb{python3 sql/otimizacao/resumir.py}. Para medir manualmente no
+pgAdmin, executar cada arquivo de \tb{baseline/} 21 vezes sem índices secundários, repetir
+depois de cada \tb{plano}$n$\tb{\_criar.sql} seguido de \tb{VACUUM ANALYZE}, remover o plano
+com \tb{plano}$n$\tb{\_remover.sql} antes do seguinte e, por fim, medir os arquivos de
+\tb{algebra/} sem índices secundários.
 \end{enumerate}
 
 \pendente{conferir o roteiro no pgAdmin da máquina final e acrescentar capturas de tela}

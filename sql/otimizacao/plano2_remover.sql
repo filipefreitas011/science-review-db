@@ -1,0 +1,8 @@
+DROP INDEX idx_p2_atrib_status_sub_pessoa;
+DROP INDEX idx_p2_atrib_sub_pessoa;
+DROP INDEX idx_p2_subtopico_topico_sub;
+DROP INDEX idx_p2_pessoatopico_topico_pessoa;
+DROP INDEX idx_p2_conflito_sub_pessoa;
+DROP INDEX idx_p2_submissao_status_trilha;
+DROP INDEX idx_p2_pessoainst_pessoa_datas;
+DROP INDEX idx_p2_decisao_resultado_sub;

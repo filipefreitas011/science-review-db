@@ -2,9 +2,10 @@ SELECT 'autor revisor da propria submissao' AS verificacao, COUNT(*) AS total
 FROM tbl_atribuicao_revisao a
 JOIN tbl_pessoa_submissao ps ON ps.ce_pessoa = a.ce_pessoa AND ps.ce_submissao = a.ce_submissao
 UNION ALL
-SELECT 'submissoes sem exatamente 1 responsavel', COUNT(*)
-FROM (SELECT ce_submissao FROM tbl_pessoa_submissao GROUP BY ce_submissao
-      HAVING SUM(CASE WHEN ind_responsavel THEN 1 ELSE 0 END) <> 1) x
+SELECT 'responsavel que nao e autor da submissao', COUNT(*)
+FROM tbl_submissao s
+WHERE NOT EXISTS (SELECT 1 FROM tbl_pessoa_submissao ps
+                  WHERE ps.ce_submissao = s.cp_id_submissao AND ps.ce_pessoa = s.ce_autor_responsavel)
 UNION ALL
 SELECT 'submissoes sem autor', COUNT(*)
 FROM tbl_submissao s

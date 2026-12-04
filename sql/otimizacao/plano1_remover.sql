@@ -1,0 +1,10 @@
+DROP INDEX idx_pessoa_instituicao_instituicao;
+DROP INDEX idx_edicao_evento;
+DROP INDEX idx_trilha_edicao;
+DROP INDEX idx_trilha_coordenador;
+DROP INDEX idx_submissao_trilha;
+DROP INDEX idx_submissao_topico_topico;
+DROP INDEX idx_pessoa_topico_topico;
+DROP INDEX idx_atribuicao_submissao;
+DROP INDEX idx_conflito_submissao;
+DROP INDEX idx_decisao_responsavel;

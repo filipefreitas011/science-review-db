@@ -1,3 +1,5 @@
+ALTER TABLE tbl_submissao DROP CONSTRAINT fk_submissao_autor_responsavel;
+ALTER TABLE tbl_submissao DROP CONSTRAINT fk_submissao_topico_principal;
 DROP TABLE tbl_imp_decisao;
 DROP TABLE tbl_imp_revisao;
 DROP TABLE tbl_conflito_interesse;
