@@ -1363,7 +1363,8 @@ ordem da Tabela~\ref{tab:populacao}; \tb{populate\_submissao.sql} carrega, numa 
 as tabelas 8 a 10. Por serem extensos, estão no repositório e não neste
 texto. O arquivo \tb{sql/validacao\_dados.sql} confere a integridade depois da carga.
 
-\pendente{link público dos scripts de população (sem autenticação)}
+Os scripts de população e de validação estão disponíveis publicamente, sem necessidade de
+autenticação, em \url{https://github.com/filipefreitas011/science-review-db/tree/marco-2/sql}.
 
 \section*{Anexo C -- Consultas}
 
@@ -2587,6 +2588,17 @@ transação e a desfaz ao final.
 
 \section*{Anexo F -- Materiais externos}
 
-\pendente{link público do repositório e dos anexos, testado sem login}
+O repositório do projeto é público e pode ser acessado sem autenticação em
+\url{https://github.com/filipefreitas011/science-review-db/tree/marco-2}. O arquivo
+\tb{README.md}, na raiz, indica onde está cada material. Os principais são:
+
+\begin{itemize}
+\item \tb{sql/}: scripts DDL, gatilhos, população, validação e consultas (Anexos A a C);
+\item \tb{sql/otimizacao/}: planos de indexação, reescritas por álgebra, medição e plano de execução da A13 (Anexo D);
+\item \tb{modelagem/}: modelos conceitual e lógico no formato do brModelo Web;
+\item \tb{docs/modelos/}: imagens dos modelos em alta resolução;
+\item \tb{docs/resultados/}: tempos medidos e resumo (CSV);
+\item \tb{relatorio/marco-2/}: este relatório, em PDF e em \LaTeX.
+\end{itemize}
 
 \end{document}

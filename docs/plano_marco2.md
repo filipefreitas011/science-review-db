@@ -83,7 +83,7 @@ Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As dema
 | # | Pendência | Regra |
 |---|---|---|
 | 1 | ~~Desenhar os modelos conceitual e lógico no brModelo~~ Feito no brModelo Web, na vertical (figuras em pé, sem girar a página; ver [Modelos](#modelos)). Conferir a legibilidade impressa | 1, 3 |
-| 2 | Publicar anexos e repositório em link sem login. Preencher Anexos B e F | 2 |
+| 2 | ~~Preencher Anexos B e F~~ Feito: links públicos do repositório (`README.md` na raiz indica cada material). Falta o push para os links mostrarem a versão atual | 2 |
 | 3 | ~~Compilar o relatório no modelo SBC~~ Feito, sem erros | 4 |
 | 4 | Testar o roteiro do Anexo E no pgAdmin e incluir capturas de tela | 3, 5 |
 | 5 | ~~Medição fora da stack~~ Feito: medição e resumo rodam no próprio PostgreSQL (`medicao_*.sql`), executáveis no pgAdmin | 5 |
@@ -101,7 +101,7 @@ Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As dema
 | Regra | Penalidade | Situação |
 |---|---|---|
 | 1 brModelo, Chen | Invalida | Feito no brModelo Web (notação de Chen) |
-| 2 Links públicos | Invalida | Pendente |
+| 2 Links públicos | Invalida | Links nos Anexos B e F; depende do push |
 | 3 Imagens legíveis | Invalida | Figuras em pé, página inteira, PNG em alta resolução (também em `docs/modelos/`); conferir impressas |
 | 4 Modelo SBC | −3 | Mesmo padrão SBC do relatório do Marco 1 |
 | 5 Só PostgreSQL e pgAdmin | −3 | Atendida: carga, consultas, medição e resumo rodam no PostgreSQL |
