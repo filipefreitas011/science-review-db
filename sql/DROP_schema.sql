@@ -15,3 +15,7 @@ DROP TABLE tbl_evento;
 DROP TABLE tbl_pessoa_instituicao;
 DROP TABLE tbl_pessoa;
 DROP TABLE tbl_instituicao;
+-- Funções dos gatilhos de DDL_gatilhos.sql (os gatilhos caem com as tabelas).
+DROP FUNCTION fn_atribuicao_sem_conflito();
+DROP FUNCTION fn_conflito_sem_atribuicao_ativa();
+DROP FUNCTION fn_autor_sem_atribuicao_ativa();
