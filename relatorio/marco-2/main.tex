@@ -79,9 +79,9 @@
 % (permite compilar antes de exportar as imagens do brModelo).
 \newcommand{\figura}[1]{\IfFileExists{#1}{\includegraphics[width=\textwidth]{#1}}%
   {\fbox{\parbox{0.9\textwidth}{\centering\vspace{2cm}\pendente{exportar \texttt{\detokenize{#1}} do brModelo}\vspace{2cm}}}}}
-% Figura em pagina inteira, girada (diagramas grandes do brModelo)
-\newcommand{\figuradeitada}[1]{\IfFileExists{#1}{\includegraphics[width=\textheight,height=0.9\textwidth,keepaspectratio]{#1}}%
-  {\fbox{\parbox{0.9\textheight}{\centering\vspace{2cm}\pendente{exportar \texttt{\detokenize{#1}} do brModelo}\vspace{2cm}}}}}
+% Figura em pagina inteira, em pe (diagramas grandes do brModelo)
+\newcommand{\figurapagina}[1]{\IfFileExists{#1}{\includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{#1}}%
+  {\fbox{\parbox{0.9\textwidth}{\centering\vspace{2cm}\pendente{exportar \texttt{\detokenize{#1}} do brModelo}\vspace{2cm}}}}}
 
 \begin{document}
 \thispagestyle{empty}
@@ -290,11 +290,12 @@ gatilhos sem erro, e as consultas A17 e A20 seguem como auditoria.
 
 \subsection{Modelo conceitual}\label{sec:modelo_conceitual}
 A Figura~\ref{fig:modelo_conceitual} apresenta o novo modelo conceitual do banco de dados
-do ScienceReview, construído no brModelo \citep{brmodelo} com a notação de
+do ScienceReview, construído no brModelo Web \citep{brmodelo} com a notação de
 \citet{chen1976}, conforme apresentada por \citet{heuser2009}. Ele mantém as convenções
 do primeiro relatório: as entidades levam o nome da tabela que as implementa, os
 atributos levam o nome da coluna e os relacionamentos seguem o padrão
-\rel{Verbo\_Complemento}. O modelo tem 11 entidades e 18 relacionamentos, dos quais quatro
+\rel{Verbo\_Complemento}. Atributos identificadores aparecem com o círculo preenchido, e
+atributos opcionais trazem a cardinalidade (0, 1) junto ao nome, como faz o brModelo Web. O modelo tem 11 entidades e 18 relacionamentos, dos quais quatro
 são N:N e dão origem às tabelas associativas do modelo lógico. As
 Tabelas~\ref{tab:entidades} e~\ref{tab:relacionamentos} descrevem entidades e
 relacionamentos.
@@ -333,12 +334,12 @@ primeira entrega (Tabela~\ref{tab:feedback}):
     por decisão (\rel{Emite}).
 \end{itemize}
 
-\begin{sidewaysfigure}
+\begin{figure}[p]
     \centering
-    \figuradeitada{figuras/modelo_conceitual.png}
+    \figurapagina{figuras/modelo_conceitual.png}
     \caption{Modelo conceitual na notação de Peter Chen (ScienceReview, Marco 2).}
     \label{fig:modelo_conceitual}
-\end{sidewaysfigure}
+\end{figure}
 
 {\small
 \setlength{\tabcolsep}{4pt}
@@ -431,12 +432,13 @@ cardinalidade (0,1) de \rel{Gera\_Parecer}. Por fim, \rel{É\_Responsavel} e
 \tb{tbl\_topico}: assim o responsável precisa ser autor e o tópico principal precisa estar entre
 os tópicos da submissão.
 
-A figura foi desenhada no brModelo a partir do esquema implantado. Como no primeiro
-relatório, o editor lógico da ferramenta oferece apenas tipos genéricos (\texttt{INT},
-\texttt{VARCHAR} sem tamanho, \texttt{FLOAT}, \texttt{DATE}, \texttt{DATETIME} e
-\texttt{BOOLEAN}); por isso, \texttt{BIGINT} e \texttt{SMALLINT} aparecem como
-\texttt{INT}, \texttt{NUMERIC(4,2)} como \texttt{FLOAT} e \texttt{TIMESTAMP} como
-\texttt{DATETIME}. Nas ligações, a cardinalidade junto à tabela referenciada é (1,1), e
+A figura foi desenhada no editor lógico do brModelo Web a partir do esquema implantado.
+O editor oferece apenas tipos genéricos, sem tamanho (\texttt{INT}, \texttt{VARCHAR},
+\texttt{CHAR}, \texttt{FLOAT}, \texttt{DATE}, \texttt{DATETIME}, \texttt{TIME},
+\texttt{BOOLEAN}, \texttt{JSON}, \texttt{ENUM} e \texttt{SET}); por isso, \texttt{BIGINT} e
+\texttt{SMALLINT} aparecem como \texttt{INT}, \texttt{VARCHAR(n)} e \texttt{CHAR(n)} sem o
+tamanho, \texttt{NUMERIC(4,2)} como \texttt{FLOAT} e \texttt{TIMESTAMP} como
+\texttt{DATETIME}. Os tipos exatos estão no DDL (Anexo~A). Nas ligações, a cardinalidade junto à tabela referenciada é (1,1), e
 junto à tabela que contém a chave estrangeira é (0,n), ou (0,1) quando a chave
 estrangeira é única, como em \tb{tbl\_imp\_revisao}.
 
@@ -447,12 +449,12 @@ data, \tb{ds\_} para descrição, \tb{sg\_} para sigla, \tb{cd\_} para código, 
 para tipo, \tb{nr\_} para número e \tb{ind\_} para indicador. Atributos de relacionamento
 mantêm o nome do modelo conceitual (ex.: \tb{ordem\_autoria}, \tb{nivel\_expertise}).
 
-\begin{sidewaysfigure}
+\begin{figure}[p]
     \centering
-    \figuradeitada{figuras/modelo_logico.png}
+    \figurapagina{figuras/modelo_logico.png}
     \caption{Modelo lógico do banco de dados do ScienceReview (Marco 2).}
     \label{fig:modelo_logico}
-\end{sidewaysfigure}
+\end{figure}
 
 {\small
 \setlength{\tabcolsep}{4pt}

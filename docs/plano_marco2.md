@@ -25,7 +25,7 @@ RFs fora: RF8, RF41, RF11, RF12, RF35, RF14, RF21 a RF24, RF27, RF40, RF28 a RF3
 | Item | Rubrica | Arquivo | Situação |
 |---|---|---|---|
 | Plano de readequação e normalização | P1-Q1 | `relatorio/marco-2/main.tex` (seção 1) | Feito |
-| Diagramas conceitual e lógico (brModelo, Chen) | P1-Q2 | `modelagem/modelo_*_marco2.xml`, `relatorio/marco-2/figuras/` | Feito, nomenclatura do Marco 1 |
+| Diagramas conceitual e lógico (brModelo Web, Chen) | P1-Q2 | `modelagem/modelo_*_marco2.json`, `relatorio/marco-2/figuras/`, cópias em `docs/modelos/` | Feito no brModelo Web, nomenclatura do Marco 1, figuras em pé (página inteira) |
 | DDL em SQL padrão | P1-Q3 | `sql/DDL_schema.sql`, `sql/DDL_gatilhos.sql`, `sql/DROP_schema.sql` | Feito, testado no PostgreSQL 18. Sem índices secundários (são o baseline do P3) |
 | População | P1-Q3 | `sql/populate_*.sql` (13; `populate_submissao.sql` carrega submissão, autoria e tópicos numa transação) | Feito (5 tabelas com mais de 5 mil linhas) |
 | Validação de integridade | P1-Q3 | `sql/validacao_dados.sql` | Feito, 0 violações |
@@ -42,6 +42,20 @@ RFs fora: RF8, RF41, RF11, RF12, RF35, RF14, RF21 a RF24, RF27, RF40, RF28 a RF3
 | Referências | | `relatorio/marco-2/referencias_marco2.bib` | Feito |
 
 Planos de otimização: consultas escolhidas I05, I11, I12, I17, I18, I22, I23, I24, I25, I29, A01, A02, A03, A06, A07, A11, A13, A15, A16, A19.
+
+## Modelos
+
+Cópias das figuras do relatório, desenhadas e exportadas no [brModelo Web](https://github.com/brmodeloweb/brmodelo-app). Os modelos estão em `modelagem/modelo_conceitual_marco2.json` e `modelagem/modelo_logico_marco2.json`, no formato em que o brModelo Web os grava.
+
+Para abrir na versão local do brModelo Web (`pnpm run:fe`, porta 9000): no console do navegador, em `http://localhost:9000`, execute `localStorage.setItem('brmw.model.' + m._id, JSON.stringify(m))`, com `m` igual ao conteúdo do arquivo JSON, e recarregue a página. A versão hospedada (app.brmodeloweb.com) não importa arquivo; nela os modelos precisam ser recriados a partir das figuras.
+
+### Modelo conceitual (Peter Chen)
+
+![Modelo conceitual](modelos/modelo_conceitual_marco2.png)
+
+### Modelo lógico
+
+![Modelo lógico](modelos/modelo_logico_marco2.png)
 
 ## Resultados da medição
 
@@ -61,14 +75,14 @@ Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As dema
 | Item | Situação |
 |---|---|
 | Branch `marco-2` e tag `marco-1` | Criadas |
-| Commits `e8f93ac`, `790ad2f` | No remoto |
-| Commits `01a4d42`, `3fafc7b` | Apenas locais |
+| Commits até `21cb2a5` | No remoto (`origin/marco-2`) |
+| Commits `2944880`, `c8bc053`, `b211906` e o da revisão dos modelos | Apenas locais |
 
 ## Pendências
 
 | # | Pendência | Regra |
 |---|---|---|
-| 1 | ~~Desenhar os modelos conceitual e lógico no brModelo~~ Feito. Conferir a legibilidade das figuras impressas | 1, 3 |
+| 1 | ~~Desenhar os modelos conceitual e lógico no brModelo~~ Feito no brModelo Web, na vertical (figuras em pé, sem girar a página; ver [Modelos](#modelos)). Conferir a legibilidade impressa | 1, 3 |
 | 2 | Publicar anexos e repositório em link sem login. Preencher Anexos B e F | 2 |
 | 3 | ~~Compilar o relatório no modelo SBC~~ Feito, sem erros | 4 |
 | 4 | Testar o roteiro do Anexo E no pgAdmin e incluir capturas de tela | 3, 5 |
@@ -76,16 +90,19 @@ Só a A13 ganha com índices (cerca de 12 a 13 vezes em qualquer plano). As dema
 | 6 | ~~Revisar os índices por consulta~~ Feito: índices usados conferidos por `EXPLAIN`. O critério de escolha das 20 consultas segue da medição preliminar | 3 |
 | 7 | Medição refeita para o novo P3 (Ryzen 7 5700X, Linux). Refazer na máquina final, se o grupo preferir | |
 | 8 | Fazer push dos commits locais | |
-| 9 | Parar e remover a instância temporária do PostgreSQL (porta 5433, dados em `%TEMP%\pgtest`) | |
+| 9 | ~~Parar e remover a instância temporária do PostgreSQL~~ Feito: o contêiner de teste foi removido | |
 | 10 | Conferência final das Regras 1 a 9 | |
+| 11 | ~~`GENERATED ALWAYS AS IDENTITY`~~ Feito: carga passa sem informar ids | 6 |
+| 12 | ~~Bloquear revisor com conflito de interesse~~ Feito: três gatilhos em `sql/DDL_gatilhos.sql`, testados | |
+| 13 | ~~Mostrar plano de execução (`EXPLAIN ANALYZE`) no relatório~~ Feito: A13, baseline e Plano 1 (seção 2.5.6) | |
 
 ## Regras
 
 | Regra | Penalidade | Situação |
 |---|---|---|
-| 1 brModelo, Chen | Invalida | Feito |
+| 1 brModelo, Chen | Invalida | Feito no brModelo Web (notação de Chen) |
 | 2 Links públicos | Invalida | Pendente |
-| 3 Imagens legíveis | Invalida | Figuras em página inteira; conferir impressas |
+| 3 Imagens legíveis | Invalida | Figuras em pé, página inteira, PNG em alta resolução (também em `docs/modelos/`); conferir impressas |
 | 4 Modelo SBC | −3 | Mesmo padrão SBC do relatório do Marco 1 |
 | 5 Só PostgreSQL e pgAdmin | −3 | Atendida: carga, consultas, medição e resumo rodam no PostgreSQL |
 | 6 SQL ISO/IEC 9075 | −3 | Termos proibidos conferidos por script. Exceção única e justificada: funções PL/pgSQL dos gatilhos, isoladas em `DDL_gatilhos.sql` |
