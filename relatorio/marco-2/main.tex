@@ -2584,7 +2584,26 @@ transação e a desfaz ao final.
 \item Para remover o esquema, executar \tb{sql/DROP\_schema.sql}.
 \end{enumerate}
 
-\pendente{conferir o roteiro no pgAdmin da máquina final e acrescentar capturas de tela}
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/DDL_gatilhos.jpeg}
+    \caption{Criação das 15 tabelas normalizadas e execução dos gatilhos de integridade no pgAdmin.}
+    \label{fig:pgadmin_gatilhos}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/validacao_dados.png}
+    \caption{Resultado do script \texttt{validacao\_dados.sql} confirmando a volumetria e ausência de conflitos.}
+    \label{fig:pgadmin_validacao}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figuras/medicao_resumo.jpeg}
+    \caption{Consolidação das métricas de desempenho dos planos de indexação via \texttt{medicao\_resumo.sql}.}
+    \label{fig:pgadmin_resumo}
+\end{figure}
 
 \section*{Anexo F -- Materiais externos}
 
